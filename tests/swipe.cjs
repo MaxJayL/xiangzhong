@@ -1,0 +1,8 @@
+const a=require('fs').readFileSync('src/app.mjs','utf8'),assert=require('node:assert/strict')
+let state={yaw:0,pitch:0,zoom:1},innerWidth=390,innerHeight=844,swipeSpeed=1,dragWorld=false,change=()=>{},clamp=(x,l,h)=>Math.min(h,Math.max(x,l))
+eval(a.slice(a.indexOf('function swipeCamera('),a.indexOf('let fpsT=')))
+swipeCamera(100,-50);assert(state.yaw>0&&state.pitch>0);let y=state.yaw;swipeCamera(-100,50);assert(Math.abs(state.yaw)<1e-9)
+innerHeight=390;innerWidth=844;swipeCamera(100,0);assert(Math.abs(state.yaw-y)<1e-9)
+dragWorld=true;swipeCamera(100,0);assert(Math.abs(state.yaw)<1e-9)
+swipeSpeed=.5;swipeCamera(100,9000);assert.equal(state.yaw,-y/2);assert.equal(state.pitch,1.48)
+console.log('horizontal vertical inverse landscape sensitivity pitch OK')

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14342a">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>重返香中 · 香市中学三维漫游</title>
+<style>{{STYLE}}</style>
+</head>
+<body data-mode="orbit">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-sky" viewBox="0 0 24 24"><path d="m2.8 10 9.2-5 9.2 5L12 15zM3 14.5l9 5 9-5"/></symbol>
+ <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="14.5" cy="4" r="1.75"/><path d="m6 12 1.6-3 5-1.5 2.5 4 3.7 1.3M12.6 7.7l-2 6 4.7 2.6 1.5 5.2M10.8 13.5 9 18.1l-4.4 3"/></symbol>
+ <symbol id="i-fly" viewBox="0 0 24 24"><path d="M3 11.3 21 3l-6.3 18-3.1-7.6L3 11.3zm8.6 2.1L21 3"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2.5 6-2v15l-6 2.2-6-2.5-6 2.1V5zM9 3v15.2m6-12.7v15"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><rect x="14" y="14" width="6.5" height="6.5" rx="1"/></symbol>
+ <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 2v8M5 10h14"/></symbol>
+ <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h3l1.6-2.5h6.8L17 7h3a1.6 1.6 0 0 1 1.6 1.6v9.5a1.6 1.6 0 0 1-1.6 1.6H4a1.6 1.6 0 0 1-1.6-1.6V8.6A1.6 1.6 0 0 1 4 7z"/><circle cx="12" cy="13" r="4"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+ <symbol id="i-exit" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12Q12-3.6 21.5 12 12 27.6 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M9.3 9.1a2.8 2.8 0 1 1 4.25 2.42c-1.15.72-1.55 1.12-1.55 2.12m0 3.12v.08"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M5.5 18.5l13-13"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 4.8-7 11.25-7 11.25S5 14.8 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+ <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h6m4 0h6M4 17h3m4 0h9"/><circle cx="12" cy="7" r="2.35"/><circle cx="9" cy="17" r="2.35"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3.5 5v5h5M3.8 10a8.5 8.5 0 1 1 1.6 7"/><circle cx="12" cy="12" r="1.6"/></symbol>
+ <symbol id="i-jump" viewBox="0 0 24 24"><path d="M4 20h16M12 16V4M6.4 9.6 12 4l5.6 5.6"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+ <symbol id="i-flower" viewBox="0 0 60 56"><path d="M30 28C29 14 4 5 5 18S18 29 30 28C14 27 3 33 6 41S16 50 22 42L30 28C17 50 33 60 40 49C45 43 38 34 30 28C47 44 58 36 55 26C54 20 45 20 30 28C47 12 42 2 33 2C23 2 20 12 30 28ZM30 28Q30 17 36 11M30 28Q26 14 16 17M30 28Q30 19 22 18M30 28Q35 18 43 17M30 28Q38 31 46 29" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+</svg>
+<main id="stage">
+ <canvas id="view" tabindex="0" aria-label="香市中学三维校园，单击画面跟随鼠标，按问号查看操作"></canvas>
+ <div id="fade"></div>
+ <div id="hud">
+  <div id="pins"></div>
+  <header class="top">
+   <button id="brand" class="panel" title="回到校园全景 (1)"><svg class="petal"><use href="#i-flower"/></svg><b>香市中学</b><span>三维漫游</span></button>
+   <div class="panel tools">
+    <button id="settings" title="画质与光线" aria-haspopup="dialog"><i data-icon="settings"></i><span id="qTag">精致</span></button>
+    <button id="look" title="鼠标跟随 (L)" aria-pressed="false" hidden><i data-icon="mouse"></i><span id="lookText">鼠标跟随</span><kbd>L</kbd></button>
+    <button id="shot" title="保存无界面截图 (P)"><i data-icon="camera"></i></button>
+    <button id="hide" title="隐藏界面 (H)"><i data-icon="eye"></i></button>
+    <button id="full" title="进入全屏 (F)"><i data-icon="full"></i></button>
+    <button id="help" title="操作说明 (?)" aria-haspopup="dialog"><i data-icon="help"></i></button>
+   </div>
+  </header>
+  <div class="heightBtns panel" id="altitude" hidden><button id="rise" title="上升 (E)"><i data-icon="up"></i></button><button id="sink" title="下降 (Q)"><i data-icon="down"></i></button></div>
+  <div class="heightBtns panel" id="leapPad" hidden><button id="leap" aria-label="跳跃" title="跳跃 (空格)"><i data-icon="jump"></i><span>跳跃</span></button></div>
+  <div id="stick" aria-label="触屏移动摇杆"><b></b></div>
+  <footer>
+   <div class="panel destinations">
+    <button id="places" title="一键传送 (G)" aria-haspopup="dialog"><i data-icon="grid"></i><span>传送</span></button>
+    <span class="sep"></span>
+    <button id="map" title="查看校园地图 (M)" aria-haspopup="dialog"><i data-icon="map"></i><span>地图</span></button>
+   </div>
+   <div class="center">
+    <div id="tip"></div>
+    <nav class="panel mode" aria-label="漫游方式">
+     <button id="orbit" title="鸟瞰 (1)" aria-pressed="true"><i data-icon="sky"></i>鸟瞰</button>
+     <button id="walk" title="步行 (2)" aria-pressed="false"><i data-icon="walk"></i>步行</button>
+     <button id="fly" title="自由飞行 (3)" aria-pressed="false"><i data-icon="fly"></i>飞行</button>
+    </nav>
+   </div>
+   <div class="panel loc">
+    <button id="labels" title="切换地点标记 (B)" aria-pressed="false"><i data-icon="pin"></i><span>标记</span></button>
+    <button id="current" title="切换地点" hidden><i data-icon="pin"></i><span id="address"></span></button>
+    <span class="sep"></span><button id="home" title="视角复位 (R)"><i data-icon="reset"></i></button>
+   </div>
+  </footer>
+ </div>
+ <div id="info" role="status"></div>
+ <button id="restore" class="panel" hidden title="显示界面 (H)" aria-label="显示界面">•••</button>
+</main>
+<dialog id="list" aria-labelledby="places-title">
+ <div class="head"><div><small>点选即达 · 香市中学</small><h2 id="places-title">一键传送</h2></div><button class="x" data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+ <div id="tabs" class="segments"></div>
+ <div class="shots" id="cards"></div>
+</dialog>
+<dialog id="plan" aria-labelledby="map-title">
+ <div class="head"><div><small>点击地名进入，点击空地落脚</small><h2 id="map-title">校园地图</h2></div><button class="x" data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+ <canvas id="atlas" aria-label="校园地图，可缩放和拖动"></canvas>
+</dialog>
+<dialog id="tuning" class="compact" aria-labelledby="settings-title">
+ <div class="head"><h2 id="settings-title">画质与光线</h2><button class="x" data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+ <div class="body">
+ <p class="section">画质</p>
+ <div class="segments" id="quality"><button data-q="fast">流畅</button><button data-q="auto" aria-pressed="false">自动</button><button data-q="fine" aria-pressed="true">精致</button></div>
+ <p id="qualityNote">移动时自动调节分辨率，停下后细化画面。</p>
+ <p class="section">光线</p>
+ <div id="sun" class="segments"><button data-sun="0" aria-pressed="true">晴天</button><button data-sun="1">傍晚</button></div>
+ <div class="range"><label for="exposure">亮度</label><input id="exposure" type="range" min="70" max="147" step="1" value="100"><output id="ev">100%</output></div>
+ <div id="swipeOptions" hidden><div class="range"><label for="swipe">转头灵敏度</label><input id="swipe" type="range" min="35" max="200" step="5" value="100"><output id="swVal">100%</output></div><div class="toggle"><label for="dragWorld">反向拖动画面（旧版）</label><input type="checkbox" id="dragWorld"></div></div>
+<div class="range" id="mouseRate"><label for="sens">鼠标灵敏度</label><input id="sens" type="range" min="25" max="225" step="5" value="100"><output id="sValue">100%</output></div>
+ <div class="toggle"><label for="rate">显示帧率</label><input type="checkbox" id="rate"></div>
+ <div class="toggle"><label for="touch">显示移动摇杆</label><input type="checkbox" id="touch"></div>
+ <button id="resetOptions" class="textlink">恢复默认设置</button>
+ </div>
+</dialog>
+<dialog id="manual" class="compact" aria-labelledby="help-title">
+ <div class="head"><h2 id="help-title">漫游操作</h2><button class="x" data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+ <div class="body">
+  <p>先点「传送」选一个熟悉的地方。也可以在鸟瞰时双击地面，直接走进校园。</p>
+  <dl>
+   <dt>环顾</dt><dd>步行或飞行时，单击画面或按 L，移动鼠标即可转头。按 Esc 释放鼠标。也可直接拖动或按方向键环顾，滚轮缩放。</dd>
+   <dt>步行</dt><dd>按 2 开始步行。W A S D 移动，空格跳跃，按住 Shift 快走。</dd>
+   <dt>飞行</dt><dd>按 3 起飞。W A S D 飞行，E 上升，Q 下降。</dd>
+   <dt>触屏</dt><dd>左侧摇杆移动，右侧滑动转头。右滑向右看，上滑抬头。可在设置里调转头灵敏度。步行时点「跳跃」，飞行时用上下箭头升降。</dd>
+   <dt>鸟瞰</dt><dd>按 1 返回。拖动旋转，右键拖动平移，双击落地。</dd>
+   <dt>展示</dt><dd>G 传送　M 地图　B 标记　R 复位<br>F 全屏　H 隐藏界面　P 保存截图</dd>
+  </dl>
+  <p>若移动时不够流畅，可在画质设置里选「流畅」。停下后画面会自动细化，再按 P 拍照。</p>
+  <div class="credit"><a href="./">返回新年礼物首页</a><br>香市中学 · 校友个人作品 PRE<br>部分尺寸、室内陈设和植物为推测，校外街区为示意。<br>基于 Three.js，部分天空与表面纹理来自 Poly Haven（CC0）。</div>
+ </div>
+</dialog>
+<output id="meter" hidden></output>
+<section id="loading" aria-live="polite">
+ <img src="album/01.jpg" alt="">
+ <div class="intro"><span>东莞 · 寮步</span><h1>重返香中</h1><p id="loadingText">首次加载约 23 MB，可能需要一点时间。</p><div class="rail"><div id="progress"></div></div></div>
+ <a class="escape" href="./#album">先看校园相册 ↗</a><button hidden id="retry">重新载入</button>
+ <noscript>请使用支持 JavaScript 的浏览器本地打开此文件。</noscript>
+</section>
+<script type="application/json" id="locations">{{LOCATIONS}}</script>
+<script type="application/json" id="thumbs">{{THUMBS}}</script>
+<!--The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+-->
+
+<script src="player.js?v=27fine"></script>
+</body></html>

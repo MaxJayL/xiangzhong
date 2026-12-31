@@ -1,17 +1,50 @@
-# 重返香中
+# 重返香中 · 2027 新年烟花版
 
-## v2027.1.1-pre.1 · 2027 新年烟花版
+**v2027.1.1-pre.1 · PRE 预览版 · 仍在开发，尚未完成**
 
-**[在线游览](https://maxjayl.github.io/xiangzhong/)**　·　**[下载离线纪念版 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/offline-v2027.1.1-pre.1.zip)**　·　[源码与构建说明](https://github.com/MaxJayL/xiangzhong/tree/offline-v2027.1.1-pre.1)
+给在东莞寮步香市中学上过学的朋友们，送一份可以走进去的新年礼物。从校门出发，沿着熟悉的校道走到体育馆，或直接去四楼找找以前的座位。这个项目由校友个人制作，与学校官方无关。
 
-[下载网页版静态文件 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/web-v2027.1.1-pre.1.zip)
+**[在线逛校园](https://maxjayl.github.io/xiangzhong/)**　·　**[下载离线纪念版 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/offline-v2027.1.1-pre.1.zip)**　·　**[下载完整网页源码 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/source-v2027.1.1-pre.1.zip)**
 
-2027 年 1 月 1 日发布。校友个人作品，非学校官方发布。部分建筑和路线仍在校对。
+![从正门望向香市中学的校道，三维模型渲染图](album/02.jpg)
 
-- 手机左手移动、右手滑动转头，可调整灵敏度。电脑使用 WASD 移动、空格跳跃、G 传送、M 地图。
-- 进校门看新年烟花。默认使用夕阳光线和「精致」画质，设备吃力时可切换「自动」或「流畅」。
-- 三维漫游首次加载约 23 MB，也可以直接翻看九张校景图。
-- 下载后**先解压整个压缩包，再打开 index.html**。无需安装 Unity，无需账号。建议在电脑浏览器里打开。
+## 帮我把香中还原得更准确
 
-[网页版发行文件](https://github.com/MaxJayL/xiangzhong/tree/web-v2027.1.1-pre.1)使用 Three.js，客户端原创代码采用 [MIT 许可](./LICENSE)。校园模型、图像及标识不在代码许可范围内。[第三方许可](./THIRD_PARTY.md)
+欢迎大家提意见、指出记忆里的不同，也欢迎提供有权分享的校园照片。部分台阶、建筑比例、室内布置和植物还在校对，手机上的操作和性能也在继续调整。
 
+- **[提意见或报告问题](https://github.com/MaxJayL/xiangzhong/issues/new?template=feedback.md)**　告诉我从哪里出发、朝哪边走、到了哪里遇到问题。手机卡顿或转向不习惯，也可以写上机型和浏览器。
+- **[提供校园照片或认领地点](https://github.com/MaxJayL/xiangzhong/issues/new?template=photos.md)**　最想补齐体育馆前左转去男宿的路、舞台对面的侧门、食堂门口的台阶，以及初三教学楼的楼梯转角。写上大概年份、站在哪里、镜头朝向哪边就很有帮助。只用文字描述也欢迎。
+
+**GitHub Issues 是公开的。** 请只提交本人拍摄或已获授权公开的素材，先遮挡人脸、姓名、校牌和车牌，去除定位信息。请勿上传学生个人资料或宿舍内部照片。照片是否可用于建模、是否允许展示原图和如何署名，请在投稿时分别说明。
+
+## 打开与操作
+
+手机建议直接用在线版。首次加载三维校园约 23 MB，网络较慢时可以先看相册。电脑可以下载离线纪念版，**解压整个 ZIP，再双击 index.html**，无需安装 Unity 或登录账号。三维画面需浏览器支持 WebGL 2。
+
+| 操作 | 手机 | 电脑 |
+| --- | --- | --- |
+| 移动、跳跃 | 左侧摇杆和跳跃键 | WASD 移动，Shift 加速，空格跳跃 |
+| 转头 | 右滑向右看，上滑抬头 | 单击画面后移动鼠标，Esc 释放 |
+| 换地点 | 底部传送或地图 | G 传送，M 地图 |
+| 切换视角 | 鸟瞰、步行或飞行 | 1、2、3 切换，飞行时 E 上升，Q 下降 |
+
+## 版本记录
+
+**v2027.1.1-pre.1（2027 年 1 月 1 日）**　首页和校门加入新年烟花。默认夕阳和「精致」画质，设置中可切换「自动」或「流畅」，也可以调节触屏转头灵敏度。更新了体育馆和食堂通道、男宿路线、乒乓球雨廊和初三台阶。启用系统减少动态效果时不播放烟花。
+
+[下载网页版静态文件 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/web-v2027.1.1-pre.1.zip) · [查看开发说明](DEVELOPMENT.md) · [浏览源码](src/)
+
+## 参与开发
+
+使用 Node.js 22 或更新版本，在项目根目录运行以下命令。
+
+```sh
+npm ci
+npm test
+```
+
+测试会先构建两个版本。单独构建可执行 `npm run build`。输出目录为 `dist/web` 和 `dist/offline`。
+
+这是烟花版的 Three.js 程序工程，包含未压缩客户端源码、页面模板、图像、校园运行资源、构建脚本与测试。Unity 03 是另一个版本。原始 Unity 和 Blender 工程、私人照片及账号配置未包含在此次发布中。
+
+原创程序代码采用 [MIT 许可](LICENSE)。校园模型、校景图和学校标识不在代码许可范围内。另见[第三方许可](THIRD_PARTY.md)。
