@@ -1,87 +1,150 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#112d2d">
-<title>重返香中 · 雨廊与台阶</title>
-<meta name="description" content="从校门出发，重走香市中学的山脚雨廊与初三大台阶。">
-<link rel="icon" href="data:,">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14342d">
+<title>重返香中 · 送给香中同学的 2027 新年礼物</title>
+<meta name="description" content="放学了，再一起走一趟？从香市中学校门出发，去教室、荷塘和胜利桥。校友自制三维校园预览版。"><meta property="og:image" content="album/02.jpg">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#122b2d;color:#fff;font:16px system-ui,"Microsoft YaHei",sans-serif;overflow:hidden}
-#game,main{position:fixed;inset:0;width:100%;height:100%;outline:none}
-#game{touch-action:none}
-main{display:grid;align-content:end;padding:clamp(24px,7vw,108px);background:linear-gradient(0deg,#0a2529fa,#0a25299c 39%,transparent 88%),url(gate.jpg) 50% 45% / cover;pointer-events:none}
-main[hidden],button[hidden]{display:none}
-h1{font:600 clamp(40px,6vw,88px)/1.15 "Songti SC",SimSun,serif;letter-spacing:.11em;margin:.16em 0 .32em}
-small{color:#ffdfab;font-size:14px;letter-spacing:.18em}section{max-width:32em}
-p{margin:.8em 0;line-height:1.55;font-size:14px}
-#info{display:flex;justify-content:space-between;gap:1em;font-variant-numeric:tabular-nums}
-.track{height:4px;background:#ffffff45}#progress{height:100%;background:#ffda99;width:0;transition:width .25s}
-footer{font-size:12px;line-height:1.65;color:#dae6e5;margin-top:1.5em}
-button{pointer-events:auto;color:#122b2d;background:#ffdfab;border:0;border-radius:5px;padding:.8em 1.5em;cursor:pointer}
-@media(max-height:500px){main{padding:5vh 7vw}h1{font-size:34px}footer{margin-top:.5em}}
-</style>
-</head>
-<body>
-<canvas id="game" tabindex="0" aria-label="重返香中三维漫游"></canvas>
-<main id="cover"><section>
-<small>03　/　雨廊与台阶</small><h1>重返香中</h1>
-<div class="track"><div id="progress"></div></div>
-<p id="info" role="status"><span id="msg">正在连接校园…</span><span id="num"></span></p>
-<button hidden id="again" onclick="location.reload()">重新加载</button>
-<footer>建议使用电脑或横屏游览。按 G 打开地图，选择「乒乓球场」或「初三台阶」。<br>沿用 Unity 版的匿名登录、最近地点同步及游览统计，未连接时可本地游览。</footer>
-</section></main>
-<script src="campus.loader.js"></script>
+*{box-sizing:border-box}body,h1,h2,p,figure{margin:0}body{font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;background:#faf7ef;color:#163930}a{color:inherit;text-decoration:none}h1,h2,.serif{font-family:"Songti SC",STSong,"Noto Serif CJK SC","SimSun",serif}a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}button{border:0;color:inherit;background:none;font:inherit;cursor:pointer;padding:0}
+.cover{height:100vh;height:100svh;min-height:570px;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;color:#fffdf6;background:#17322f}
+.cover>img,.cover:after{width:100%;height:100%;position:absolute;inset:0;z-index:-2;object-fit:cover;object-position:50% 46%}.cover:after{content:"";z-index:-1;background:linear-gradient(180deg,#0b292f77,transparent 23%,transparent 45%,#081d1c9e 72%,#061e1ded),linear-gradient(62deg,#0a231f88,transparent 58%)}
+header,.bottom{display:flex;align-items:center;justify-content:space-between;padding:max(28px,env(safe-area-inset-top)) 6vw;letter-spacing:.12em;font-size:13px}header div,.row,.btn,.bottom a,.links a{display:flex;align-items:center;gap:12px}header svg{width:40px;fill:#ffb09a;transform:rotate(-17deg)}header b{font-size:16px;font-weight:500}header span{font:13px/1.6 Georgia,serif;letter-spacing:.18em}
+main{padding:0 6vw;margin-top:auto}.label{display:flex;align-items:center;gap:16px;font-size:14px;letter-spacing:.16em;color:#ffdfb3}.label:before{content:"";height:1px;width:34px;background:currentColor}
+h1{font-size:clamp(58px,7vw,110px);font-weight:500;line-height:1.23;letter-spacing:.1em;margin:12px 0 14px}main p{font-size:clamp(16px,1.25vw,23px);letter-spacing:.06em}.row{margin-top:30px;gap:26px}.btn{justify-content:center;gap:26px;padding:14px 25px;border-radius:40px;background:#ffdfab;color:#17372c;font-weight:600;transition:background .2s}.btn:hover{background:white}.arrow{width:24px;fill:none;stroke:currentColor;stroke-width:1.6}.link{font-size:15px;border-bottom:1px solid #fff8;padding:5px 0}.bottom{padding-top:40px;padding-bottom:max(28px,env(safe-area-inset-bottom));font-size:12px;color:#fffD;letter-spacing:.06em}.bottom span{font-family:Georgia,serif;letter-spacing:.14em}
+#album{padding:clamp(50px,7vw,120px) 6vw;max-width:1800px;margin:auto}h2{font-weight:500;font-size:clamp(34px,4vw,64px);line-height:1.5;letter-spacing:.08em;margin:8px 0 20px}#album .label{color:#966042;font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 20px;margin:30px 0 50px}.grid button{text-align:left;overflow:hidden}.grid img{width:100%;aspect-ratio:1.55;object-fit:cover;display:block;transition:filter .3s}.grid img:hover{filter:brightness(1.1)}.grid span{display:block;margin-top:10px;font-size:15px}.grid i{font:italic 16px Georgia,serif;color:#996448;margin-right:12px}
+.links{border-block:1px solid #16393035;display:flex;flex-wrap:wrap;gap:18px 36px;padding:22px 0;margin-bottom:35px}.links a{gap:8px}.links a:after{content:"↗";color:#925031}.links a:hover{text-decoration:underline}
+#album p{max-width:680px;color:#405c54}.note{font-size:14px;margin-top:28px}
+footer{display:flex;justify-content:space-between;align-items:center;padding:30px 6vw;background:#14342d;color:#fff9e8;font-size:13px;letter-spacing:.09em}
+dialog{width:100%;height:100%;max-width:none;max-height:none;padding:0;background:#0b1716;color:white;border:none}dialog[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}dialog img{width:100%;height:calc(100% - 134px);object-fit:contain}dialog div{display:flex;align-items:center;justify-content:center;gap:22px}dialog button{font-size:24px;width:52px;height:52px}.close{align-self:flex-end;margin-right:12px}body.zoom{overflow:hidden}
+@media(max-width:700px){header{padding-top:max(20px,env(safe-area-inset-top))}header span{font-size:11px}header b{font-size:14px}header svg{width:32px}.cover:after{background:linear-gradient(#0d2c356e,transparent 22%,transparent 42%,#0b211ebd 70%,#071e1dfa)}.cover>img{object-position:48% center}.row{gap:20px;margin-top:24px}.btn{padding:13px 19px;font-size:15px;gap:17px}.label{font-size:12px}.link{font-size:14px}.bottom{padding-top:32px;font-size:11px}.grid{grid-template-columns:1fr 1fr;gap:16px 12px}.grid button:first-child{grid-column:1/-1}.grid button:first-child img{aspect-ratio:16/9}.grid span{font-size:13px}.grid i{font-size:13px;margin-right:6px}.links{gap:14px 24px;font-size:15px}.bottom span{letter-spacing:.08em}h1{font-size:clamp(52px,15vw,76px)}main p{font-size:15px}.note{font-size:13px}}
+@media(max-height:550px) and (orientation:landscape){.cover{min-height:355px}header{padding-block:12px}.bottom{padding-block:14px}h1{font-size:48px;margin-block:5px}.row{margin-top:12px}.btn{padding:9px 18px}}
+</style></head>
+<body><section class="cover" id="top"><img src="album/02.jpg" fetchpriority="high" alt="三维复原的香市中学正门">
+<header><div><svg viewBox="-25 -25 50 50" aria-hidden="true"><path id="petal" d="M0 -2C-3 -10 -15 -10 -10 -19Q-5 -27 4 -21C10 -16 3 -11 0 -2"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle r="3" fill="#ffebbb"/></svg><b>东莞 · 香市中学</b></div><span>2026 &nbsp;→&nbsp; 2027</span></header>
+<main><div class="label">送给香中同学的新年礼物</div><h1>重返香中</h1><p>好久不见。再一起走一趟放学的路吧。</p>
+<div class="row"><a class="btn" href="walk.html">从校门出发 <svg class="arrow" viewBox="0 0 24 24"><path d="M1 12H22m-8-8 8 8-8 8"/></svg></a><a class="link" href="#album">看校园相册 ↓</a></div></main>
+<div class="bottom"><div>首次加载约 23 MB，请耐心等待</div><span>PRE &nbsp; / &nbsp; 校友自制</span></div>
+</section>
+<section id="album"><div class="label">校园相册 &nbsp; / &nbsp; 09</div><h2>你还记得这里吗？</h2><p>这些画面都来自校园模型。点开能看大图，左右滑动就能翻页。</p>
+<div class="grid"><button><img loading="lazy" alt="傍晚的香中" src="album/01.jpg"><span><i>01</i>傍晚的香中</span></button><button><img loading="lazy" alt="学校正门" src="album/02.jpg"><span><i>02</i>学校正门</span></button><button><img loading="lazy" alt="教学楼天井" src="album/03.jpg"><span><i>03</i>教学楼天井</span></button><button><img loading="lazy" alt="课室外廊" src="album/04.jpg"><span><i>04</i>课室外廊</span></button><button><img loading="lazy" alt="荷塘与凤凰花" src="album/05.jpg"><span><i>05</i>荷塘与凤凰花</span></button><button><img loading="lazy" alt="四楼课室" src="album/06.jpg"><span><i>06</i>四楼课室</span></button><button><img loading="lazy" alt="胜利桥" src="album/07.jpg"><span><i>07</i>胜利桥</span></button><button><img loading="lazy" alt="初三大台阶" src="album/08.jpg"><span><i>08</i>初三大台阶</span></button><button><img loading="lazy" alt="球桌间的夕阳" src="album/09.jpg"><span><i>09</i>球桌间的夕阳</span></button></div>
+<h2>选个地方碰头</h2><p>从正门沿主路走，绕过中央花坛就到了体育馆。进馆前往左走去男宿，馆内舞台对面的侧门通向食堂。也可以点下面的地名直接过去。</p>
+<nav class="links"><a href="walk.html?place=gymin">体育馆</a><a href="walk.html?place=bed">男宿楼前</a><a href="walk.html?place=eat">食堂</a><a href="walk.html?place=pingpong">乒乓球雨廊</a><a href="walk.html?place=grandsteps">初三大台阶</a><a href="walk.html?place=field">操场</a><a href="walk.html?place=bridge">胜利桥</a><a href="walk.html?place=overview">校园鸟瞰</a></nav>
+<p>我想把记忆里的香中一点点拼回来。如果你也留着从前的校园照片，尤其是男宿路口、体育馆侧门和食堂门前的台阶，欢迎微信私发给我，顺便说说拍摄地点和年份。请先遮住人脸、姓名等个人信息。</p>
+<p class="note">这是校友个人制作的 PRE 预览版，与学校官方无关。部分建筑和路线仍在校对。手机运行吃力时，可以在设置中选「流畅」，或留在这里看相册。</p></section>
+<footer><span>香中同学，新年快乐。</span><a href="#top">回到校门 ↑</a></footer>
+<dialog id="viewer" aria-label="校园相册"><button class="close" aria-label="关闭">×</button><img alt=""><div><button id="prev" aria-label="上一张">←</button><span></span><button id="next" aria-label="下一张">→</button></div></dialog>
 <script>
-const el=id=>document.getElementById(id);
-function display(n,msg){el('progress').style.width=n+'%';el('msg').textContent=msg;el('num').textContent=Math.floor(n)+'%'}
-function fail(e){console.error(e);el('cover').hidden=false;el('msg').textContent='加载未完成。请检查网络，或用最新版 Edge、Chrome 或 Safari 打开。';el('num').textContent='';el('again').hidden=false}
-// Pointer lock may be declined when the tab is in the background or after Escape.
-// Let the next in-game user gesture try again instead of raising a Unity fatal alert.
-const canvas=el('game');
-if(canvas.requestPointerLock){
- const lock=canvas.requestPointerLock.bind(canvas);
- canvas.requestPointerLock=(...opts)=>{
-  if(document.hidden||!document.hasFocus())return;
-  const handle=e=>console.warn('Pointer lock unavailable',e.name);
-  try{return lock(...opts)?.catch(handle)}catch(e){handle(e)}
- };
-}
-async function launch(){
- if(!window.WebAssembly||!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL 2');
- const files=[{"name": "data596f81f9", "key": "dataUrl", "type": "application/octet-stream", "gz": true, "bytes": 158666157, "chunk": 2097152, "count": 76}, {"name": "wasme53079c1", "key": "codeUrl", "type": "application/wasm", "gz": true, "bytes": 13323163, "chunk": 2097152, "count": 7}, {"name": "framework06972579", "key": "frameworkUrl", "type": "text/javascript", "gz": true, "bytes": 80702, "chunk": 2097152, "count": 1}],total=files.reduce((s,f)=>s+f.bytes,0);
- const jobs=[],buffers=files.map(f=>new Array(f.count));let done=0;
- files.forEach((f,i)=>{for(let j=0;j<f.count;j++)jobs.push({i,j,f})});
- async function worker(){
-  while(jobs.length){
-   const {i,j,f}=jobs.shift(),path='assets/'+f.name+'-'+j+'.bin';
-   for(let k=0;k<4;k++){
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
-    try{
-     const r=await fetch(path,{signal:controller.signal,cache:k?'reload':'default'});
-     if(!r.ok)throw Error(path+' '+r.status);
-     const b=await r.blob();
-     if(b.size!==Math.min(f.chunk,f.bytes-j*f.chunk))throw Error('incomplete '+path);
-     buffers[i][j]=b;done+=b.size;display(82*done/total,'正在加载校园　'+(done/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB');break;
-    }catch(e){if(k===3)throw e;await new Promise(resolve=>setTimeout(resolve,800*(k+1)))}finally{clearTimeout(timer)}
+const d=document.querySelector('dialog'),pics=[...document.querySelectorAll('.grid img')];let n=0,x=0
+function show(i){n=(i+pics.length)%pics.length;let p=pics[n];if(!d.showModal){location.href=p.src;return}d.querySelector('img').src=p.src;d.querySelector('img').alt=p.alt;d.querySelector('span').textContent=(n+1)+' / 9　'+p.alt;if(!d.open)d.showModal();document.body.classList.add('zoom')}
+pics.forEach((p,i)=>p.parentNode.onclick=()=>show(i))
+d.querySelector('.close').onclick=()=>d.close();d.onclose=()=>document.body.classList.remove('zoom')
+document.querySelector('#prev').onclick=()=>show(n-1);document.querySelector('#next').onclick=()=>show(n+1)
+d.onkeydown=e=>{if(e.key==='ArrowRight')show(n+1);if(e.key==='ArrowLeft')show(n-1)}
+d.ontouchstart=e=>x=e.touches[0].clientX;d.ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>52)show(n-Math.sign(dx))}
+</script><script>// A brief silent celebration. Coordinates use CSS pixels. No extra render loop after the finale.
+function newYearSky(host, camera=null){
+ if(!host || matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const walk=!!camera, canvas=document.createElement('canvas'),g=canvas.getContext('2d')
+ if(!g)return
+ const w=host.clientWidth,h=host.clientHeight
+ if(w<100||h<100)return
+ const ratio=Math.min(1.55,devicePixelRatio||1,1500/w)
+ const topH=Math.ceil(h*.49)
+ canvas.width=Math.ceil(w*ratio);canvas.height=Math.ceil(topH*ratio)
+ canvas.setAttribute('aria-hidden','true')
+ canvas.style.cssText='position:absolute;top:0;left:0;width:100%;height:'+topH+'px;pointer-events:none;'+(walk?'':'z-index:-1;')
+ if(walk)host.insertBefore(canvas,document.getElementById('fade'))
+ else host.insertBefore(canvas,host.querySelector('header'))
+ g.scale(ratio,ratio)
+ const mid=w*.5,R=Math.min(w*.19,h*.128),tall=h>w
+ const palette=[['#fff8cc','#ffbc58','#f28833'],['#fff3d3','#ff8279','#ee3156'],['#fffbdf','#91eddf','#34a2bd'],['#fff6cf','#ffce84','#f48e36']]
+ const show=walk?[[.12,.24,.229,.90,0],[.72,.77,.214,.82,1],[1.53,.53,.181,1,3],[2.46,.17,.235,.70,2],[2.66,.82,.239,.72,0],[3.13,.49,.20,1.08,1]]:
+ [[0,.245,.18,.89,0],[.58,.75,.16,.83,1],[1.34,.47,.14,.81,3],[2.15,.16,.19,.74,1],[2.36,.84,.18,.79,2],[2.9,.56,.15,.95,0]]
+ const shells=show.map(([time,fx,fy,size,p],id)=>{
+  const points=[],n=tall?60:98
+  for(let i=0;i<n;i++){
+   const z=1-2*(i+.5)/n
+   const angle=i*2.39996323+id+Math.random()*.045
+   const r=size*R*Math.sqrt(1-z*z)*(.91+Math.random()*.16)
+   const scale=i%5===0?.56:1
+   points.push({x:r*Math.cos(angle)*scale,y:r*Math.sin(angle)*scale,z,seed:Math.random()*6.28,life:1.25+Math.random()*.82,c:palette[p][i%5===0?0:i%3===1?2:1]})
+  }
+  return {x:w*fx,y:Math.max(tall?92:48,h*fy),r:R*size,points,time,p}
+ })
+ const origin=walk?{yaw:camera.yaw,pitch:camera.pitch,pos:camera.pos.clone()}:null
+ const initial=performance.now()
+ let last=-100,ended=false
+ function close(){if(ended)return;ended=true;canvas.remove();window.removeEventListener('pagehide',close);window.removeEventListener('resize',resize)}
+ function resize(){if(Math.abs(w-host.clientWidth)>4)close()}
+ window.addEventListener('pagehide',close);window.addEventListener('resize',resize)
+ function glow(x,y,r,c,opacity){
+  const f=g.createRadialGradient(x,y,0,x,y,r)
+  f.addColorStop(0,'#fffde6');f.addColorStop(.19,c);f.addColorStop(1,c+'00')
+  g.fillStyle=f;g.globalAlpha=opacity;g.fillRect(x-r,y-r,2*r,2*r)
+ }
+ function draw(now){
+  if(ended)return
+  const t=(now-initial)/1000
+  if(t>6.2||document.hidden||(walk&&(!camera.ready||camera.place!=='gate2'||camera.mode!=='walk'||camera.clean||camera.pos.distanceTo(origin.pos)>3)))return close()
+  requestAnimationFrame(draw)
+  if(now-last<29)return
+  last=now
+  g.clearRect(0,0,w,topH)
+  const f=Math.min(1,t*3,(6.2-t)*1.3)
+  g.globalCompositeOperation='source-over'
+  const shade=g.createLinearGradient(0,0,0,topH)
+  shade.addColorStop(0,'#1a213f');shade.addColorStop(.43,'#513957');shade.addColorStop(.9,'#55294000')
+  g.fillStyle=shade;g.globalAlpha=f*.68;g.fillRect(0,0,w,topH)
+  g.save()
+  if(walk){
+   const focal=h/(2*Math.tan(camera.lens*Math.PI/360))
+   const xx=-Math.tan(camera.yaw-origin.yaw)*focal,yy=Math.tan(camera.pitch-origin.pitch)*focal
+   if(Math.abs(camera.yaw-origin.yaw)>.40||Math.abs(camera.pitch-origin.pitch)>.20){g.restore();return close()}
+   g.translate(xx,yy)
+  }
+  g.lineCap='round'
+  for(const q of shells){
+   const a=t-q.time-.62
+   if(a<-.62||a>2.15)continue
+   const {x,y,r,p}=q
+   if(a<0){
+    const b=-a/.62
+    for(let j=12;j>=0;j--){
+     const k=b+j*.019
+     if(k>1)continue
+     const px=x+(mid-x)*.16*k,py=y+(h*.319-y)*k*(.52+.48*k)
+     g.fillStyle=j?'#ffc374':'#fff8c9';g.globalAlpha=(1-j/13)*.98;g.fillRect(px-1,py,2,2.4)
+     if(!j)glow(px,py,6,'#ffa73d',.86)
+    }
+    continue
    }
+   g.globalCompositeOperation='lighter'
+   if(a<.95)glow(x,y,r*(.28+a),palette[p][1],.52*Math.pow(1-a/.95,2))
+   const spread=(s)=>1.12*(1-Math.exp(-2.55*s))
+   const tail=Math.max(0,a-.068-.06*Math.exp(-3*a)),m=spread(a),m0=spread(tail)
+   const drop=s=>R*.25*s*s
+   for(const b of q.points){
+    if(a>b.life)continue
+    const k=1+b.z*.095*m
+    const px=x+b.x*m*k+4*a*a,py=y+b.y*m*k+drop(a)
+    const ox=x+b.x*m0*k+4*tail*tail,oy=y+b.y*m0*k+drop(tail)
+    const alpha=Math.min(1,(b.life-a)*1.6)*(.82+.18*Math.sin(18*a+b.seed))
+    g.strokeStyle=b.c;g.globalAlpha=alpha*.38;g.lineWidth=2.6
+    g.beginPath();g.moveTo(ox,oy);g.lineTo(px,py);g.stroke()
+    g.globalAlpha=alpha*.87;g.lineWidth=1;g.stroke()
+    g.fillStyle='#fff5c9';g.globalAlpha=alpha;g.fillRect(px-.86,py-.86,1.72,1.72)
+   }
+   g.globalCompositeOperation='source-over'
+  }
+  g.restore()
+  if(t>2.45){
+   g.globalAlpha=Math.min(1,(t-2.45)*1.6,Math.max(0,(6.1-t)*1.6))
+   g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff5ce';g.shadowColor='#391931';g.shadowBlur=8;g.shadowOffsetY=1
+   const font=Math.min(34,w*.052,h*.047)
+   g.font='600 '+font+'px "Songti SC",SimSun,serif'
+   g.fillText('香中同学，新年快乐！',mid,Math.max(tall?114:54,h*(walk?.24:.195)))
+   g.shadowBlur=0;g.shadowOffsetY=0
   }
  }
- await Promise.all(Array.from({length:5},worker));
- display(82,'正在准备校园场景…');
- const config={companyName:"Xiangzhong",productName:'重返香中',productVersion:"0.1.0",streamingAssetsUrl:'StreamingAssets',devicePixelRatio:Math.min(devicePixelRatio,1.5),showBanner:(msg,kind)=>{if(kind==='error')fail(msg);else console.warn(msg)}};
- for(let i=0;i<files.length;i++){
-  const f=files[i];let blob=new Blob(buffers[i],{type:f.type});buffers[i]=null;
-  if(f.gz&&window.DecompressionStream){
-    blob=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':f.type}}).blob()
-  }
-  config[f.key]=URL.createObjectURL(blob);
- }
- await createUnityInstance(el('game'),config,v=>display(82+17*v,'正在进入香市中学…'));
- for(const f of files)URL.revokeObjectURL(config[f.key]);
- el('cover').hidden=true;el('game').focus();
+ requestAnimationFrame(draw)
 }
-launch().catch(fail);
-</script>
-</body></html>
+
+newYearSky(document.querySelector('.cover'))</script></body></html>
