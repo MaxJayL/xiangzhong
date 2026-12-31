@@ -2,7 +2,7 @@
 
 **v2027.1.1-pre.1** · 2027 年 1 月 1 日 · 校友个人制作，非校方发布
 
-[下载离线纪念版 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/offline-v2027.1.1-pre.1.zip) · [在线漫游](https://maxjayl.github.io/xiangzhong/v2027.1.1-pre.1/) · [查看网页版文件](https://github.com/MaxJayL/xiangzhong/tree/main/v2027.1.1-pre.1)
+[下载离线纪念版 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/offline-v2027.1.1-pre.1.zip) · [在线漫游](https://maxjayl.github.io/xiangzhong/) · [查看网页版文件](https://github.com/MaxJayL/xiangzhong/tree/web-v2027.1.1-pre.1)
 
 ## 打开校园
 
