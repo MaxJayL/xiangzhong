@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#112d2d">
+<title>重返香中 · 雨廊与台阶</title>
+<meta name="description" content="从校门出发，重走香市中学的山脚雨廊与初三大台阶。">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#122b2d;color:#fff;font:16px system-ui,"Microsoft YaHei",sans-serif;overflow:hidden}
+#game,main{position:fixed;inset:0;width:100%;height:100%;outline:none}
+#game{touch-action:none}
+main{display:grid;align-content:end;padding:clamp(24px,7vw,108px);background:linear-gradient(0deg,#0a2529fa,#0a25299c 39%,transparent 88%),url(gate.jpg) 50% 45% / cover;pointer-events:none}
+main[hidden],button[hidden]{display:none}
+h1{font:600 clamp(40px,6vw,88px)/1.15 "Songti SC",SimSun,serif;letter-spacing:.11em;margin:.16em 0 .32em}
+small{color:#ffdfab;font-size:14px;letter-spacing:.18em}section{max-width:32em}
+p{margin:.8em 0;line-height:1.55;font-size:14px}
+#info{display:flex;justify-content:space-between;gap:1em;font-variant-numeric:tabular-nums}
+.track{height:4px;background:#ffffff45}#progress{height:100%;background:#ffda99;width:0;transition:width .25s}
+footer{font-size:12px;line-height:1.65;color:#dae6e5;margin-top:1.5em}
+button{pointer-events:auto;color:#122b2d;background:#ffdfab;border:0;border-radius:5px;padding:.8em 1.5em;cursor:pointer}
+@media(max-height:500px){main{padding:5vh 7vw}h1{font-size:34px}footer{margin-top:.5em}}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0" aria-label="重返香中三维漫游"></canvas>
+<main id="cover"><section>
+<small>03　/　雨廊与台阶</small><h1>重返香中</h1>
+<div class="track"><div id="progress"></div></div>
+<p id="info" role="status"><span id="msg">正在连接校园…</span><span id="num"></span></p>
+<button hidden id="again" onclick="location.reload()">重新加载</button>
+<footer>建议使用电脑或横屏游览。按 G 打开地图，选择「乒乓球场」或「初三台阶」。<br>沿用 Unity 版的匿名登录、最近地点同步及游览统计，未连接时可本地游览。</footer>
+</section></main>
+<script src="campus.loader.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+function display(n,msg){el('progress').style.width=n+'%';el('msg').textContent=msg;el('num').textContent=Math.floor(n)+'%'}
+function fail(e){console.error(e);el('cover').hidden=false;el('msg').textContent='加载未完成。请检查网络，或用最新版 Edge、Chrome 或 Safari 打开。';el('num').textContent='';el('again').hidden=false}
+// Pointer lock may be declined when the tab is in the background or after Escape.
+// Let the next in-game user gesture try again instead of raising a Unity fatal alert.
+const canvas=el('game');
+if(canvas.requestPointerLock){
+ const lock=canvas.requestPointerLock.bind(canvas);
+ canvas.requestPointerLock=(...opts)=>{
+  if(document.hidden||!document.hasFocus())return;
+  const handle=e=>console.warn('Pointer lock unavailable',e.name);
+  try{return lock(...opts)?.catch(handle)}catch(e){handle(e)}
+ };
+}
+async function launch(){
+ if(!window.WebAssembly||!document.createElement('canvas').getContext('webgl2'))throw Error('WebGL 2');
+ const files=[{"name": "data596f81f9", "key": "dataUrl", "type": "application/octet-stream", "gz": true, "bytes": 158666157, "chunk": 2097152, "count": 76}, {"name": "wasme53079c1", "key": "codeUrl", "type": "application/wasm", "gz": true, "bytes": 13323163, "chunk": 2097152, "count": 7}, {"name": "framework06972579", "key": "frameworkUrl", "type": "text/javascript", "gz": true, "bytes": 80702, "chunk": 2097152, "count": 1}],total=files.reduce((s,f)=>s+f.bytes,0);
+ const jobs=[],buffers=files.map(f=>new Array(f.count));let done=0;
+ files.forEach((f,i)=>{for(let j=0;j<f.count;j++)jobs.push({i,j,f})});
+ async function worker(){
+  while(jobs.length){
+   const {i,j,f}=jobs.shift(),path='assets/'+f.name+'-'+j+'.bin';
+   for(let k=0;k<4;k++){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+    try{
+     const r=await fetch(path,{signal:controller.signal,cache:k?'reload':'default'});
+     if(!r.ok)throw Error(path+' '+r.status);
+     const b=await r.blob();
+     if(b.size!==Math.min(f.chunk,f.bytes-j*f.chunk))throw Error('incomplete '+path);
+     buffers[i][j]=b;done+=b.size;display(82*done/total,'正在加载校园　'+(done/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB');break;
+    }catch(e){if(k===3)throw e;await new Promise(resolve=>setTimeout(resolve,800*(k+1)))}finally{clearTimeout(timer)}
+   }
+  }
+ }
+ await Promise.all(Array.from({length:5},worker));
+ display(82,'正在准备校园场景…');
+ const config={companyName:"Xiangzhong",productName:'重返香中',productVersion:"0.1.0",streamingAssetsUrl:'StreamingAssets',devicePixelRatio:Math.min(devicePixelRatio,1.5),showBanner:(msg,kind)=>{if(kind==='error')fail(msg);else console.warn(msg)}};
+ for(let i=0;i<files.length;i++){
+  const f=files[i];let blob=new Blob(buffers[i],{type:f.type});buffers[i]=null;
+  if(f.gz&&window.DecompressionStream){
+    blob=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip')),{headers:{'Content-Type':f.type}}).blob()
+  }
+  config[f.key]=URL.createObjectURL(blob);
+ }
+ await createUnityInstance(el('game'),config,v=>display(82+17*v,'正在进入香市中学…'));
+ for(const f of files)URL.revokeObjectURL(config[f.key]);
+ el('cover').hidden=true;el('game').focus();
+}
+launch().catch(fail);
+</script>
+</body></html>
