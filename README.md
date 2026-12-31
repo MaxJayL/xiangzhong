@@ -4,7 +4,16 @@
 
 给在东莞寮步香市中学上过学的朋友们，送一份可以走进去的新年礼物。从校门出发，沿着熟悉的校道走到体育馆，或直接去四楼找找以前的座位。这个项目由校友个人制作，与学校官方无关。
 
-**[在线逛校园](https://maxjayl.github.io/xiangzhong/)**　·　**[下载离线纪念版 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/offline-v2027.1.1-pre.1.zip)**　·　**[下载完整网页源码 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/source-v2027.1.1-pre.1.zip)**
+## 两种游览方式
+
+| 设备 | 入口 | 怎么打开 |
+| --- | --- | --- |
+| Windows 64 位电脑 | **[下载 Unity 原生游戏 ZIP，约 224 MB](https://github.com/MaxJayL/xiangzhong/releases/download/v2027.1.1-pre.1-win64/Xiangzhong-2027-Win64-v2027.1.1-pre.1.zip)** | 完整解压，双击 **ReturnToXiangzhong.exe**。在本机实时渲染，无需浏览器和 Unity 编辑器。 |
+| 手机或电脑浏览器 | **[直接在线游览](https://maxjayl.github.io/xiangzhong/)** · [下载离线 HTML 版，约 26 MB](https://github.com/MaxJayL/xiangzhong/releases/download/v2027.1.1-pre.1-win64/Xiangzhong-2027-HTML-v2027.1.1-pre.1.zip) | 在线直接进入。离线请完整解压后用浏览器打开 **index.html**。 |
+
+[查看发布说明和校验文件](https://github.com/MaxJayL/xiangzhong/releases/tag/v2027.1.1-pre.1-win64) · [下载完整网页源码 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/source-v2027.1.1-pre.1.zip)
+
+Windows 版请保留游戏目录内的 DLL 和 Data 文件夹，建议预留 1 GB 空间。可断网游览。联网时使用 Unity 匿名登录、最近地点及存档时间同步、诊断和游戏事件统计。截图保存在本机。
 
 ![从正门望向香市中学的校道，三维模型渲染图](album/02.jpg)
 
@@ -19,7 +28,7 @@
 
 ## 打开与操作
 
-手机建议直接用在线版。首次加载三维校园约 23 MB，网络较慢时可以先看相册。电脑可以下载离线纪念版，**解压整个 ZIP，再双击 index.html**，无需安装 Unity 或登录账号。三维画面需浏览器支持 WebGL 2。
+手机建议直接用在线版。首次加载三维校园约 23 MB，网络较慢时可以先看相册。电脑也可下载离线 HTML 版，**解压整个 ZIP，再双击 index.html**，无需安装 Unity 或登录账号。网页版三维画面需浏览器支持 WebGL 2。
 
 | 操作 | 手机 | 电脑 |
 | --- | --- | --- |
@@ -45,6 +54,6 @@ npm test
 
 测试会先构建两个版本。单独构建可执行 `npm run build`。输出目录为 `dist/web` 和 `dist/offline`。
 
-这是烟花版的 Three.js 程序工程，包含未压缩客户端源码、页面模板、图像、校园运行资源、构建脚本与测试。Unity 03 是另一个版本。原始 Unity 和 Blender 工程、私人照片及账号配置未包含在此次发布中。
+这是烟花版的 Three.js 程序工程，包含未压缩客户端源码、页面模板、图像、校园运行资源、构建脚本与测试。Windows 版本以独立的 Unity 程序发布，下载时请选 Win64 压缩包。原始 Unity 和 Blender 工程、私人照片及账号配置未包含在此次发布中。
 
 原创程序代码采用 [MIT 许可](LICENSE)。校园模型、校景图和学校标识不在代码许可范围内。另见[第三方许可](THIRD_PARTY.md)。
