@@ -1,17 +1,19 @@
 # 重返香中 · 2027 新年烟花版
 
-**v2027.1.1-pre.1 · PRE 预览版 · 仍在开发，尚未完成**
+**04 · 网页 v2027.1.1-pre.2 · PRE 预览版 · 仍在开发，尚未完成**
 
 给在东莞寮步香市中学上过学的朋友们，送一份可以走进去的新年礼物。从校门出发，沿着熟悉的校道走到体育馆，或直接去四楼找找以前的座位。这个项目由校友个人制作，与学校官方无关。
 
 ## 两种游览方式
+
+在线版已更新至 PRE.2，下载时请核对压缩包文件名中的版本号。
 
 | 设备 | 入口 | 怎么打开 |
 | --- | --- | --- |
 | Windows 64 位电脑 | **[下载 Unity 原生游戏 ZIP，约 224 MB](https://github.com/MaxJayL/xiangzhong/releases/download/v2027.1.1-pre.1-win64/Xiangzhong-2027-Win64-v2027.1.1-pre.1.zip)** | 完整解压，双击 **ReturnToXiangzhong.exe**。在本机实时渲染，无需浏览器和 Unity 编辑器。 |
 | 手机或电脑浏览器 | **[直接在线游览](https://maxjayl.github.io/xiangzhong/)** · [下载离线 HTML 版，约 26 MB](https://github.com/MaxJayL/xiangzhong/releases/download/v2027.1.1-pre.1-win64/Xiangzhong-2027-HTML-v2027.1.1-pre.1.zip) | 在线直接进入。离线请完整解压后用浏览器打开 **index.html**。 |
 
-[查看发布说明和校验文件](https://github.com/MaxJayL/xiangzhong/releases/tag/v2027.1.1-pre.1-win64) · [下载完整网页源码 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/source-v2027.1.1-pre.1.zip)
+[查看发布说明和校验文件](https://github.com/MaxJayL/xiangzhong/releases/tag/v2027.1.1-pre.1-win64) · [下载完整网页源码 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/main.zip)
 
 Windows 版请保留游戏目录内的 DLL 和 Data 文件夹，建议预留 1 GB 空间。可断网游览。联网时使用 Unity 匿名登录、最近地点及存档时间同步、诊断和游戏事件统计。截图保存在本机。
 
@@ -39,9 +41,11 @@ Windows 版请保留游戏目录内的 DLL 和 Data 文件夹，建议预留 1 G
 
 ## 版本记录
 
+**v2027.1.1-pre.2（2027 年 1 月 1 日）**　鸟瞰模式支持鼠标和触屏灵敏度，默认向右拖就向右看。按 1 查看全校，旋转、缩放或平移后按 2 回原处步行，双击地面另选落点。正面遇到小障碍时，若侧边有平坦的通路，角色会尝试贴边绕行。宿舍、操场的道路和沿线建筑仍待照片校对。
+
 **v2027.1.1-pre.1（2027 年 1 月 1 日）**　首页和校门加入新年烟花。默认夕阳和「精致」画质，设置中可切换「自动」或「流畅」，也可以调节触屏转头灵敏度。更新了体育馆和食堂通道、男宿路线、乒乓球雨廊和初三台阶。启用系统减少动态效果时不播放烟花。
 
-[下载网页版静态文件 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/web-v2027.1.1-pre.1.zip) · [查看开发说明](DEVELOPMENT.md) · [浏览源码](src/)
+[下载首版网页静态文件 ZIP](https://github.com/MaxJayL/xiangzhong/archive/refs/heads/web-v2027.1.1-pre.1.zip) · [查看开发说明](DEVELOPMENT.md) · [浏览源码](src/)
 
 ## 参与开发
 

@@ -1,11 +1,11 @@
 {
   "name": "xiangzhong-2027",
-  "version": "2027.1.1-pre.1",
+  "version": "2027.1.1-pre.2",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node build.mjs && node tests/routes.mjs && node tests/swipe.cjs && node tests/fireworks.cjs"
+    "test": "node build.mjs && node tests/routes.mjs && node tests/orbit.mjs && node tests/swipe.cjs && node tests/fireworks.cjs"
   },
   "devDependencies": {
     "three": "0.180.0",

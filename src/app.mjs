@@ -72,7 +72,7 @@ function leap(){
 function tips(){
  const q=state.touch
  const look=grabbed?'鼠标转头　Esc 释放':'单击画面跟随鼠标'
- const text=state.mode==='orbit'?(q?'拖动旋转　双指缩放　双击落地':'拖动旋转　滚轮缩放　双击落地'):
+ const text=state.mode==='orbit'?(q?'拖动旋转　双指缩放　双击落地':'左键转向　右键平移　步行返回原位　双击另选落点'):
   state.mode==='walk'?(q?'左手移动　右滑向右看':'WASD 移动　空格跳跃　Shift 快走　'+look):
   q?'左侧移动　右侧环顾　箭头升降':'WASD 飞行　E 升　Q 降　Shift 加速　'+look
  $('tip').textContent=text
@@ -187,12 +187,20 @@ function curtain(){
 function stopDialogs(){
  for(const d of all('dialog[open]'))d.close()
 }
+let beforeOrbit=null
 function jump(id){
  if(photo||!state.ready)return
  const place=byId[id]||byId.overview,s=state
- stopDialogs();halt();ground.reset();curtain()
- if(place.mode==='orbit')fitOrbit()
- else{
+ stopDialogs();halt();curtain()
+ if(place.mode==='orbit'){
+  if(s.mode!=='orbit'){
+   const {mode,place,yaw,pitch,lens,zoom}=s
+   beforeOrbit={mode,place,yaw,pitch,lens,zoom,pos:s.pos.clone()}
+  }
+  fitOrbit()
+ }else{
+  beforeOrbit=null
+  ground.reset()
   s.mode=place.mode;s.place=place.id;s.initial=false;s.zoom=1;s.lens=place.fov
   s.pos.set(...place.eye);aim(temp.set(...place.to).sub(s.pos))
   if(s.mode==='walk')ground.snap(s.pos)
@@ -202,10 +210,22 @@ function jump(id){
 function enter(mode){
  const s=state
  if(!s.ready||photo)return
- if(mode==='orbit')return jump('overview')
  if(s.mode===mode){tips();return}
- if(s.mode==='orbit'&&s.initial)return jump(mode==='walk'?'gate2':'raven')
- if(s.mode==='orbit'&&mode==='walk')return land(s.at.x,s.at.y,0.)
+ if(mode==='orbit')return jump('overview')
+ if(s.mode==='orbit'&&beforeOrbit){
+  // Viewing, zooming and panning the map never move the visitor.
+  const saved=beforeOrbit
+  if(mode==='walk'&&saved.mode==='fly'){
+   if(!ground.trySnap(saved.pos,36))return note('附近没有落脚点，可双击校园地面落地')
+   saved.pitch=clamp(saved.pitch,-.28,.36)
+  }
+  if(mode==='fly')ground.reset()
+  halt();curtain()
+  Object.assign(s,saved,{mode,initial:false})
+  beforeOrbit=null
+  modeUI();change();return
+ }
+ if(s.mode==='orbit'&&mode==='walk')return land(s.at.x,s.at.y)
  if(s.mode==='orbit'){face();s.lens=78.;s.zoom=1.;s.initial=false}
  halt()
  if(mode==='walk'){
@@ -223,8 +243,10 @@ function land(x,y,z){
  if(photo)return
  stopDialogs();halt();curtain()
  const s=state
- s.pos.set(x,y,(z??(x>93&&y>176?-3.05:y>404?-1.4:.15))+1.63)
- ground.snap(s.pos)
+ const point=V(x,y,(z??(x>93&&y>176?-3.05:y>404?-1.4:.15))+1.63)
+ if(!ground.trySnap(point,36))return note('这里无法落地，请选附近的校道')
+ beforeOrbit=null
+ s.pos.copy(point)
  if(s.mode==='orbit')s.yaw=0
  s.mode='walk';s.place=null;s.pitch=.018;s.lens=78;s.zoom=1.;s.initial=false
  modeUI();change()
@@ -236,7 +258,7 @@ function doubleTap(x,y){
  if(hit.x< -112||hit.x>204||hit.y< -49||hit.y>462)return note('请在围墙内选择落脚点')
  land(hit.x,hit.y,hit.z)
 }
-function steer(dx,dy,pan=false){
+function steer(dx,dy,pan=false,touch=false){
  const s=state,orbit=s.mode==='orbit'
  if(orbit&&pan){
   let step=Math.tan(fov()*rad*.5)*s.radius*2/innerHeight
@@ -244,9 +266,10 @@ function steer(dx,dy,pan=false){
   s.at.y+=step*(dx*Math.sin(s.yaw)+dy*Math.cos(s.yaw))
   s.at.x=clamp(s.at.x,-109,200);s.at.y=clamp(s.at.y,-47,459)
  }else{
-  const mult=orbit?.0051:fov()*rad/(innerHeight*.88)
-  s.yaw-=dx*mult
-  s.pitch=clamp(s.pitch+dy*mult,-1.547,orbit?-.124:1.54)
+  const gain=touch?swipeSpeed*(dragWorld?-1:1):sensitivity
+  const mult=gain*(orbit?.0041:fov()*rad/(innerHeight*.88))
+  s.yaw+=dx*mult
+  s.pitch=clamp(s.pitch-dy*mult,-1.547,orbit?-.124:1.54)
  }
  s.initial=false
  change()
@@ -528,7 +551,7 @@ function pointers(){
    if(!q.moved && Math.hypot(q.x-q.x0,q.y-q.y0)<2)return
    q.moved=true
    swipeCamera(dx,dy)
-  }else steer(dx,dy,q.pan)
+  }else steer(dx,dy,q.pan,e.pointerType==='touch')
  }
  const release=e=>{
   const q=fingers.get(e.pointerId);fingers.delete(e.pointerId)
@@ -554,8 +577,8 @@ function pointers(){
  })
  document.addEventListener('pointerlockerror',lockHelp)
  document.addEventListener('mousemove',e=>{if(grabbed&&state.ready&&!photo&&(e.movementX||e.movementY)){
-  const factor=clamp(innerHeight*.0022,.95,3.3)*sensitivity
-  steer(-e.movementX*factor,-e.movementY*factor)
+  const factor=clamp(innerHeight*.0022,.95,3.3)
+  steer(e.movementX*factor,e.movementY*factor)
  }})
  const stick=$('stick')
  const update=e=>{
@@ -588,7 +611,17 @@ function controls(){
   $('swVal').value=sw.value+'%'
   try{localStorage.setItem('xz.swipe',String(swipeSpeed));localStorage.setItem('xz.drag',String(dragWorld))}catch{}
  }
- $('sens').oninput=()=>{sensitivity=Number($('sens').value)/100;$('sValue').value=$('sens').value+'%'}
+ const mouse=$('sens')
+ try{
+  const v=Number(localStorage.getItem('xz.mouse'))
+  if(v>=25&&v<=225)mouse.value=v
+ }catch{}
+ mouse.oninput=()=>{
+  sensitivity=Number(mouse.value)/100
+  $('sValue').value=mouse.value+'%'
+  try{localStorage.setItem('xz.mouse',mouse.value)}catch{}
+ }
+ mouse.oninput()
  button('full',full);button('shot',shot);button('hide',()=>clean(true));button('restore',()=>clean(false))
  button('help',()=>menu('manual'));button('brand',()=>jump('overview'))
  button('home',reset);button('labels',switchLabels);button('settings',()=>menu('tuning'))

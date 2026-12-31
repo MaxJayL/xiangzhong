@@ -205,6 +205,30 @@ export function createGround() {
     return true
   }
 
+  // A front-on post has no tangent. Take one checked sideways substep
+  // only when the grid shows a short, level corridor around its end.
+  function edgeAssist(ix,iy,dx,dy) {
+    if(airborne)return false
+    const across=Math.abs(dx)>=Math.abs(dy)
+    const fx=across?Math.sign(dx):0,fy=across?0:Math.sign(dy)
+    const beyond=probe(ix+fx*12,iy+fy*12)
+    if(!finite(beyond)||Math.abs(beyond-h)>18)return false
+    const side=dy*fx-dx*fy<0?-1:1
+    for(let offset=1;offset<=7;offset++)for(let sign=side,k=0;k<2;k++,sign=-sign){
+      const sx=-fy*sign,sy=fx*sign
+      let clear=true
+      for(let d=1;d<=offset+10;d++){
+        const f=Math.max(0,d-offset),a=Math.min(offset,d)
+        const z=probe(ix+sx*a+fx*f,iy+sy*a+fy*f)
+        if(!finite(z)||Math.abs(z-h)>18){clear=false;break}
+      }
+      if(!clear)continue
+      const length=Math.hypot(dx,dy)
+      return advance(ix,iy,sx*length,sy*length)
+    }
+    return false
+  }
+
   // Estimate the tangent from nearby clear cells. This keeps motion along
   // a curved or diagonal wall instead of alternating between the world axes.
   function slide(ix,iy,dx,dy) {
@@ -221,6 +245,8 @@ export function createGround() {
       const u=dx-inward*nx,v=dy-inward*ny
       if (inward<0 && u*u+v*v>.003*(dx*dx+dy*dy) && advance(ix,iy,u,v)) return true
     }
+    if(Math.min(Math.abs(dx),Math.abs(dy))<.15*Math.max(Math.abs(dx),Math.abs(dy))
+       && edgeAssist(ix,iy,dx,dy))return true
     if (Math.abs(dx)>Math.abs(dy)) {
       if (dx && advance(ix,iy,dx,0))return true
       if (dy && advance(ix,iy,0,dy))return true
