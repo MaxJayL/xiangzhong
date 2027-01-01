@@ -47,8 +47,35 @@ function template(page,slots){
 }
 const home=template('index',{FIREWORKS:fx,ALBUM_SCRIPT:src('album.js')})
 const walk=template('walk',{LOCATIONS:jsonBlock('locations.json'),THUMBS:jsonBlock('thumbs.json')})
-writeFileSync(web+'index.html',crlf(home))
-writeFileSync(web+'walk.html',crlf(walk))
+// Share previews are web-only. Keep the standalone offline files self-contained.
+const previewPath='album/xiangzhong-share-2027.jpg'
+const previewURL=new URL(previewPath,'https://maxjayl.github.io/xiangzhong/').href
+writeFileSync(web+previewPath,readFileSync(previewPath))
+function withPreview(html){
+  const title=html.match(/<title>([^<]+)<\/title>/)[1]
+  const description=html.match(/<meta name="description" content="([^"]+)"/)[1]
+  const preview=`<meta property="og:type" content="website">
+<meta property="og:site_name" content="重返香中">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${previewURL}">
+<meta property="og:image:secure_url" content="${previewURL}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="400">
+<meta property="og:image:height" content="400">
+<meta property="og:image:alt" content="重返香中 · 香市中学校园鸟瞰">
+<meta itemprop="image" content="${previewURL}">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="${previewURL}">
+<link rel="image_src" href="${previewURL}">
+<link rel="apple-touch-icon" href="${previewURL}">
+<link rel="icon" type="image/jpeg" href="${previewURL}">`
+  // Some in-app browsers use the first image instead of Open Graph metadata.
+  const firstImage=`<img src="${previewURL}" alt="" aria-hidden="true" width="400" height="400" style="position:fixed;left:-410px;top:0;pointer-events:none">`
+  return html.replace('<style>',preview+'\n<style>').replace(/<body\b[^>]*>/,tag=>tag+'\n'+firstImage+'\n')
+}
+writeFileSync(web+'index.html',crlf(withPreview(home)))
+writeFileSync(web+'walk.html',crlf(withPreview(walk)))
 writeFileSync(web+'player.js',await bundle(false))
 
 // File URLs cannot fetch sibling files consistently. Inline all images, data and JS.
