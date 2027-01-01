@@ -1,3 +1,4 @@
+import {qualityHint} from './quality-hint.mjs'
 import {V,Renderer} from './renderer.mjs'
 import {load,pict} from './load.mjs'
 import {createMap} from './map/map.mjs'
@@ -42,6 +43,7 @@ function note(message,ms=2560){
  clearTimeout(noticeTimer)
  noticeTimer=setTimeout(()=>$('info').classList.remove('show'),ms)
 }
+const pressure=qualityHint(()=>note('设备负载可能过高，建议点右上角的设置，将画质调为「自动」或「流畅」。',8500))
 function pointerUI(){
  document.body.toggleAttribute('data-locked',grabbed)
  toggle('look',state.mode!=='orbit'&&(!state.touch||matchMedia('(any-pointer:fine)').matches))
@@ -176,6 +178,7 @@ function fitOrbit(){
  face()
 }
 function halt(){
+ pressure.reset()
  keys.clear();fingers.clear();joy.x=joy.y=joy.z=0
  view.classList.remove('moving');$('stick').firstElementChild.style.transform=''
  looking=false;forceMove=false
@@ -394,6 +397,8 @@ function frame(t){
  if(!state.ready||document.hidden||photo)return
  const delta=last&&t-last<160?Math.min(100,t-last):16.7
  const active=motion(delta/1000)
+ if((active||forceMove)&&renderer.preset==='fine'&&!state.clean)pressure.sample(t)
+ else pressure.reset()
  if(active||forceMove){
   if(still)renderer.phase=0
   still=false;clearTimeout(settleTimer)
@@ -496,6 +501,7 @@ async function openMap(){
  if($('plan').open)mapUI.resize()
 }
 function setQuality(q){
+ pressure.reset()
  renderer.setQuality(q)
  const tag={fast:'流畅',auto:'自动',fine:'精致'}
  $('qTag').textContent=tag[q]
@@ -509,7 +515,7 @@ function setLight(warm){
  change()
 }
 function resetOptions(){
- setQuality(renderer.phone?'auto':'fine');setLight(true);$('swipe').value=100;$('dragWorld').checked=false;$('swipe').oninput()
+ setQuality('fine');setLight(true);$('swipe').value=100;$('dragWorld').checked=false;$('swipe').oninput()
  $('exposure').value=100;$('exposure').oninput()
  $('sens').value=100;$('sens').oninput()
  $('rate').checked=false;$('rate').onchange()
@@ -744,7 +750,7 @@ async function init(){
  ground=data.ground
  $('loadingText').textContent='正在计算光影'
  renderer=new Renderer(view,data)
- setQuality(renderer.phone?'auto':'fine');setLight(true)
+ setQuality('fine');setLight(true)
  renderer.resize(innerWidth,innerHeight)
  setupPlaces();fitOrbit()
  const dest=new URLSearchParams(location.search).get('place')
