@@ -4,6 +4,7 @@ import {installAnalytics} from './src/analytics.mjs'
 import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 
 const src = file => readFileSync('src/'+file,'utf8').replace(/\r\n/g,'\n')
@@ -79,11 +80,15 @@ function withPreview(html){
   return html.replace('<style>',preview+'\n<style>').replace(/<body\b[^>]*>/,tag=>tag+'\n'+firstImage+'\n')
 }
 // Anonymous analytics are a web edition only. Offline builds remain self-contained.
-const analytics={src:'https://cloud.umami.is/script.js',websiteId:'4d9b1991-be79-4d52-91b5-5ed5f1c7d303',hostUrl:'https://gateway.umami.is'}
+// Vendored official Umami Cloud tracker: avoid dependency on the separate script domain.
+const trackerBytes=readFileSync('src/vendor/umami.js')
+const trackerDigest=createHash('sha256').update(trackerBytes).digest()
+writeFileSync(web+'umami.js',trackerBytes)
+const analytics={src:'./umami.js?v='+trackerDigest.toString('hex').slice(0,12),integrity:'sha256-'+trackerDigest.toString('base64'),websiteId:'4d9b1991-be79-4d52-91b5-5ed5f1c7d303',hostUrl:'https://gateway.umami.is'}
 function withAnalytics(html,campus){
-  const scriptOrigin=new URL(analytics.src).origin,hostOrigin=new URL(analytics.hostUrl).origin
+  const hostOrigin=new URL(analytics.hostUrl).origin
   const boot='<script>('+installAnalytics.toString()+')('+JSON.stringify(analytics)+','+campus+')</script>'
-  return html.replace("script-src 'self' 'unsafe-inline';", "script-src 'self' 'unsafe-inline' "+scriptOrigin+';').replace("connect-src 'self';", "connect-src 'self' "+hostOrigin+';').replace('</head>',()=>boot+'</head>').replaceAll('v=04pre2c','v=04pre2c-analytics')
+  return html.replace("connect-src 'self';", "connect-src 'self' "+hostOrigin+';').replace('</head>',()=>boot+'</head>').replaceAll('v=04pre2c','v=04pre2c-analytics-local')
 }
 writeFileSync(web+'index.html',crlf(withAnalytics(withPreview(home),false)))
 writeFileSync(web+'walk.html',crlf(withAnalytics(withPreview(walk).replace('<style>',preloads+'\n<style>'),true)))

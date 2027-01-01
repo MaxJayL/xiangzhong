@@ -28,7 +28,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist/web
 
 访问 http://127.0.0.1:8000/ 。静态服务器可用任意本地工具替代。离线版直接打开 dist/offline/index.html，保留同目录的 walk.html。
 
-构建只读取 src、campus、album 和已安装依赖。根目录已有的 index.html、walk.html、player.js 和 campus/thumbs.json 是 GitHub Pages 运行文件，修改它们不会影响重新构建。发布时同步 dist/web 下的网页产物，含按需加载的 campus/thumbs.json，不要把 node_modules、私人素材或本地凭证提交到仓库。
+构建只读取 src、campus、album 和已安装依赖。根目录已有的 index.html、walk.html、player.js 和 campus/thumbs.json 是 GitHub Pages 运行文件，修改它们不会影响重新构建。发布时同步 dist/web 下的网页产物，含按需加载的 campus/thumbs.json 与 umami.js，不要把 node_modules、私人素材或本地凭证提交到仓库。
 
 ## 修改和验证
 
@@ -38,3 +38,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist/web
 4. 测试使用模拟输入。发布前仍建议在手机上检查摇杆、横竖屏切换和画质，电脑上验证飞行落地，以及离线打开相册与校园。
 
 本项目使用已导出的校园数据。修改程序无需重新烘焙场景。重新建模或重做地表碰撞需要独立的建模与导出工程。
+
+## 网页统计脚本
+
+网页版使用 src/vendor/umami.js（由 Umami Cloud 官方脚本复制），构建时复制到 dist/web/umami.js，部署时同步到仓库根目录。通过 SHA-256 指纹控制缓存及完整性，仍向官网 gateway.umami.is 上报；保留 DNT/GPC 检查，离线版不含统计。更新脚本时仅从官方 https://cloud.umami.is/script.js 取文件，复核并运行 npm test 后同步发布。

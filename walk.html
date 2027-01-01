@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#14342a">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cloud.umami.is; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://gateway.umami.is; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://gateway.umami.is; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>重返香中 · 香市中学三维漫游 · 04 PRE.2</title>
 <meta name="description" content="走进香市中学，在地图上选一个熟悉的地方，重温放学路上的风景。">
 <meta property="og:type" content="website">
@@ -204,7 +204,7 @@ body[data-locked] .heightBtns{display:none}
   }
   w.xzBeforeTelemetry=(type,payload)=>{if(payload.referrer){try{payload.referrer=new URL(payload.referrer).origin;}catch{payload.referrer='';}}return payload;};
   try {
-    const tracker=d.createElement('script'); tracker.async=true; tracker.fetchPriority='low'; tracker.referrerPolicy='no-referrer';
+    const tracker=d.createElement('script'); tracker.async=true; tracker.fetchPriority='low'; tracker.referrerPolicy='no-referrer'; if(config.integrity)tracker.integrity=config.integrity;
     for(const [k,v] of Object.entries({'data-website-id':config.websiteId,'data-host-url':config.hostUrl,'data-domains':'maxjayl.github.io','data-auto-track':'false','data-exclude-search':'true','data-exclude-hash':'true','data-do-not-track':'true','data-before-send':'xzBeforeTelemetry'}))tracker.setAttribute(k,v);
     tracker.onload=()=>{if(typeof w.umami?.track!=='function'){disabled=true;events=[];return;}loaded=true;const pending=events;events=[];pending.forEach(transmit);
       // Approximate active visitors while the page is visible, without identifying a visitor.
@@ -212,7 +212,7 @@ body[data-locked] .heightBtns{display:none}
     };
     tracker.onerror=()=>{disabled=true;events=[];};tracker.src=config.src;d.head.appendChild(tracker);
   } catch {disabled=true;events=[];}
-})({"src":"https://cloud.umami.is/script.js","websiteId":"4d9b1991-be79-4d52-91b5-5ed5f1c7d303","hostUrl":"https://gateway.umami.is"},true)</script></head>
+})({"src":"./umami.js?v=075184f9aac1","integrity":"sha256-B1GE+arBl4PYoo1WSweyOgdjq/EbyOc8MTgltAmXTQU=","websiteId":"4d9b1991-be79-4d52-91b5-5ed5f1c7d303","hostUrl":"https://gateway.umami.is"},true)</script></head>
 <body data-mode="orbit">
 <img src="https://maxjayl.github.io/xiangzhong/album/xiangzhong-share-2027.jpg" alt="" aria-hidden="true" width="400" height="400" style="position:fixed;left:-410px;top:0;pointer-events:none">
 
@@ -358,5 +358,5 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 -->
 
-<script src="player.js?v=04pre2c-analytics"></script>
+<script src="player.js?v=04pre2c-analytics-local"></script>
 </body></html>

@@ -13,7 +13,7 @@ export function installAnalytics(config, campus, w=window, d=document) {
   }
   w.xzBeforeTelemetry=(type,payload)=>{if(payload.referrer){try{payload.referrer=new URL(payload.referrer).origin;}catch{payload.referrer='';}}return payload;};
   try {
-    const tracker=d.createElement('script'); tracker.async=true; tracker.fetchPriority='low'; tracker.referrerPolicy='no-referrer';
+    const tracker=d.createElement('script'); tracker.async=true; tracker.fetchPriority='low'; tracker.referrerPolicy='no-referrer'; if(config.integrity)tracker.integrity=config.integrity;
     for(const [k,v] of Object.entries({'data-website-id':config.websiteId,'data-host-url':config.hostUrl,'data-domains':'maxjayl.github.io','data-auto-track':'false','data-exclude-search':'true','data-exclude-hash':'true','data-do-not-track':'true','data-before-send':'xzBeforeTelemetry'}))tracker.setAttribute(k,v);
     tracker.onload=()=>{if(typeof w.umami?.track!=='function'){disabled=true;events=[];return;}loaded=true;const pending=events;events=[];pending.forEach(transmit);
       // Approximate active visitors while the page is visible, without identifying a visitor.
