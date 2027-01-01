@@ -2,30 +2,30 @@ import * as T from 'three'
 import {createGround} from './ground/ground.mjs'
 
 import {gunzipSync} from 'three/examples/jsm/libs/fflate.module.js'
-async function decompress(id) {
- const path='campus/'+id+(id.endsWith('.bin')?'':'.bin')
- let error
- for(let i=0;i<2;i++){
-  try{
-   const r=await fetch(path,{cache:i?'reload':'default'})
-   if(!r.ok)throw Error(path+' '+r.status)
-   const b=new Uint8Array(await r.arrayBuffer())
-   if(b[0]!==31||b[1]!==139)return b.buffer
-   if(window.DecompressionStream && Blob.prototype.stream){
-    const stream=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))
-    return await new Response(stream).arrayBuffer()
-   }
-   return gunzipSync(b).buffer
-  }catch(e){error=e}
+import {campusFiles} from './campus-cache.mjs'
+const files=campusFiles(__CAMPUS_FILES__)
+export async function previews(){
+ return JSON.parse(new TextDecoder().decode(await files.read('thumbs.json')))
+}
+async function decompress(id){
+ const b=new Uint8Array(await files.read(id.endsWith('.bin')?id:id+'.bin'))
+ if(b[0]!==31||b[1]!==139)return b.buffer
+ if(window.DecompressionStream && Blob.prototype.stream){
+  const stream=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))
+  return new Response(stream).arrayBuffer()
  }
- throw error
+ return gunzipSync(b).buffer
 }
 export async function pict(id){
- const img=new Image()
- const ready=new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject})
- img.src='campus/'+id.replace(/^a-/,'')+'.webp'
- await ready
- return img
+ const bytes=await files.read(id.replace(/^a-/,'')+'.webp')
+ const url=URL.createObjectURL(new Blob([bytes],{type:'image/webp'}))
+ try{
+  const img=new Image()
+  const ready=new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject})
+  img.src=url
+  await ready
+  return img
+ }finally{URL.revokeObjectURL(url)}
 }
 async function texture([id,fmt]){
  const img=await pict('a-'+id,fmt)
@@ -93,6 +93,8 @@ function unpack(buffer,info){
  return {g,id,range,instances,pass:flags>>2,nt:m,bytes:at}
 }
 export async function load(progress){
+ let fraction=.05
+ files.onStatus(label=>progress(fraction,label))
 
  const ground=createGround()
  const meta=JSON.parse(new TextDecoder().decode(await decompress('scene')))
@@ -113,7 +115,7 @@ export async function load(progress){
     return o
    })
    if(buf.byteLength-end>3)throw Error('数据段未读完 '+key)
-   progress(++done/chunks.length*.8+.09)
+   progress(fraction=++done/chunks.length*.8+.09,files.label())
   }
  }
  const [images]=await Promise.all([maps,land,...Array.from({length:5},worker)])
@@ -123,6 +125,7 @@ export async function load(progress){
   if(o.id>=0)trees.set(o.id,o);else stone.push(o)
  }
  if(!ground.ready||!stone.length||!trees.size)throw Error('校园模型载入不完整')
- progress(.92)
- return {stone,trees,garden,ground,textures,total}
+ files.onStatus(()=>{})
+ progress(.92,files.label())
+ return {stone,trees,garden,ground,textures,total,cacheStats:{...files.stats}}
 }

@@ -22,7 +22,7 @@ const fx = src('fireworks.mjs')
 async function bundle(embedded){
   const result = await build({
     entryPoints:['src/app.mjs'],write:false,bundle:true,format:'iife',
-    define:{__DEV__:'false'},target:['chrome105','safari16.4','firefox116'],
+    define:{__DEV__:'false',__CAMPUS_FILES__:JSON.stringify(embedded?{}:manifest)},target:['chrome105','safari16.4','firefox116'],
     minify:true,charset:'utf8',legalComments:'none',
     plugins:[{name:'campus-entry',setup(builder){
       builder.onLoad({filter:/[\\/]src[\\/]app\.mjs$/},()=>({
@@ -51,7 +51,12 @@ const home=template('index',{FIREWORKS:fx,ALBUM_SCRIPT:src('album.js')})
 const thumbs=jsonBlock('thumbs.json')
 const walk=template('walk',{LOCATIONS:jsonBlock('locations.json'),THUMBS:'{}'})
 writeFileSync(web+'campus/thumbs.json',thumbs)
-const preloads=['scene','ground'].map(id=>'<link rel="preload" as="fetch" href="campus/'+id+'.bin" crossorigin="anonymous">').join('\n')
+// Version each file independently. Never preload unversioned binaries ahead of the cache.
+const fingerprint=bytes=>createHash('sha256').update(bytes).digest('hex')
+const manifest=Object.fromEntries([...assets,'thumbs.json'].map(name=>{
+ const bytes=readFileSync(web+'campus/'+name)
+ return [name,[fingerprint(bytes),bytes.length]]
+}))
 // Share previews are web-only. Keep the standalone offline files self-contained.
 const previewPath='album/xiangzhong-share-2027.jpg'
 const previewURL=new URL(previewPath,'https://maxjayl.github.io/xiangzhong/').href
@@ -88,11 +93,22 @@ const analytics={src:'./umami.js?v='+trackerDigest.toString('hex').slice(0,12),i
 function withAnalytics(html,campus){
   const hostOrigin=new URL(analytics.hostUrl).origin
   const boot='<script>('+installAnalytics.toString()+')('+JSON.stringify(analytics)+','+campus+')</script>'
-  return html.replace("connect-src 'self';", "connect-src 'self' "+hostOrigin+';').replace('</head>',()=>boot+'</head>').replaceAll('v=04pre2c','v=04pre2c-analytics-local')
+  return html.replace("connect-src 'self';", "connect-src 'self' "+hostOrigin+';').replace('</head>',()=>boot+'</head>')
 }
-writeFileSync(web+'index.html',crlf(withAnalytics(withPreview(home),false)))
-writeFileSync(web+'walk.html',crlf(withAnalytics(withPreview(walk).replace('<style>',preloads+'\n<style>'),true)))
-writeFileSync(web+'player.js',await bundle(false))
+const player=await bundle(false)
+const stamp=src('web-release.txt').trim()
+assert(/^04 PRE\.2 · 网页修订 \d+ · 更新于 \d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(stamp))
+const release='<small class="webStamp">'+stamp+' 北京时间</small>'
+const liveWalk=withAnalytics(withPreview(walk),true)
+ .replace('player.js?v=04pre2c','player.js?v='+fingerprint(player).slice(0,16))
+ .replace('<p id="startup"',release+'<p id="startup"')
+const liveHome=withAnalytics(withPreview(home),false)
+ .replaceAll('walk.html?v=04pre2c','walk.html?v='+fingerprint(liveWalk).slice(0,16))
+ .replace('首次加载约 23 MB，请耐心等待','首次进入约 21 MB，再次进入优先读取本地资源')
+ .replace('04 · PRE.2 &nbsp; / &nbsp; 校友自制',release)
+writeFileSync(web+'index.html',crlf(liveHome))
+writeFileSync(web+'walk.html',crlf(liveWalk))
+writeFileSync(web+'player.js',player)
 
 // File URLs cannot fetch sibling files consistently. Inline all images, data and JS.
 const image=path=>'data:image/jpeg;base64,'+base64(path)

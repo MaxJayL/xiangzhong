@@ -2,6 +2,7 @@ import * as T from 'three'
 import {createGround} from './ground/ground.mjs'
 
 import {gunzipSync} from 'three/examples/jsm/libs/fflate.module.js'
+export async function previews(){return {}} // Already embedded in the offline HTML.
 function chunk(path){
  const el=document.getElementById('embedded-'+path)
  if(!el)throw Error('未能载入'+path)

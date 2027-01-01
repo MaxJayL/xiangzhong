@@ -1,6 +1,6 @@
 import {qualityHint} from './quality-hint.mjs'
 import {V,Renderer} from './renderer.mjs'
-import {load,pict} from './load.mjs'
+import {load,pict,previews} from './load.mjs'
 import {createMap} from './map/map.mjs'
 const $=id=>document.getElementById(id),all=q=>[...document.querySelectorAll(q)]
 const icon=k=>'<svg class="icon" aria-hidden="true"><use href="#i-'+k+'"/></svg>'
@@ -472,9 +472,7 @@ async function loadCards(){
  if(loadingCards||Object.keys(thumbs).length)return
  loadingCards=true
  try{
-  const response=await fetch('campus/thumbs.json')
-  if(!response.ok)return
-  const images=await response.json()
+  const images=await previews()
   for(const card of $('cards').children){
    const data=images[card.dataset.place]
    if(!data)continue
@@ -746,7 +744,7 @@ async function init(){
  const meter=x=>{$('progress').style.width=Math.round(x*100)+'%'}
  meter(.04)
  if(!window.WebGL2RenderingContext)throw Error('WebGL 2')
- const data=await load(x=>{meter(x);$('loadingText').textContent='首次载入约 23 MB，请稍候 · '+Math.round(x*100)+'%'})
+ const data=await load((x,label='正在读取离线校园资源')=>{meter(x);$('loadingText').textContent=label+' · '+Math.round(x*100)+'%'})
  const assetsReady=performance.now()
  ground=data.ground
  $('loadingText').textContent='正在计算光影'
@@ -773,6 +771,11 @@ async function init(){
  const entry=performance.getEntriesByType?.('navigation')?.[0]
  const status=resumed?'已恢复位置':entry?.type==='reload'?'页面重载':''
  $('startup').textContent='本次进入用时 '+seconds(readyAt)+(status?' · '+status:'')+'。网页和脚本 '+seconds(initStart)+'，资源加载与解压 '+seconds(assetsReady-initStart)+'，画面初始化 '+seconds(readyAt-assetsReady)+'。'
+ if(data.cacheStats){
+  const {hits,loaded,written}=data.cacheStats
+  const saved=!loaded?'':!written?'，本次未能保存新资源':'，新缓存 '+written+' 份'+(written<loaded?'，部分资源未能保存':'')
+  $('startup').textContent+=' 校园资源共 '+(hits+loaded)+' 份，本地读取 '+hits+' 份'+saved+'。'
+ }
  toggle('startup',true)
  meter(1);$('loadingText').textContent='校园已就绪'
  $('loading').classList.add('done')
