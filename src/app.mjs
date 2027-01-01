@@ -731,6 +731,7 @@ function controls(){
  pointers()
 }
 function fail(e){
+ window.xzTelemetry?.fail()
  saveWalk(true)
  console.error(e)
  state.ready=false;document.body.dataset.ready='error'
@@ -779,6 +780,7 @@ async function init(){
  else if(state.place==='gate2')setTimeout(()=>newYearSky($('stage'),state),610)
  setTimeout(()=>{if(state.ready){$('loading').hidden=true;$('loading').querySelector('img').removeAttribute('src')}},600)
  still=true;queue()
+ window.xzTelemetry?.ready()
 }
 init().catch(fail)
 

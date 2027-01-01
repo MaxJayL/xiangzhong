@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#14342a">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cloud.umami.is; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://gateway.umami.is; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>重返香中 · 香市中学三维漫游 · 04 PRE.2</title>
 <meta name="description" content="走进香市中学，在地图上选一个熟悉的地方，重温放学路上的风景。">
 <meta property="og:type" content="website">
@@ -190,7 +190,29 @@ body[data-locked] .heightBtns{display:none}
 @media(max-width:740px){#places svg{display:none}#places{padding:0 10px}#map{padding:0 6px}}
 @media(max-width:365px){.mode button{padding:0 8px}}
 </style>
-</head>
+<script>(function installAnalytics(config, campus, w=window, d=document) {
+  if (w.location.protocol !== 'https:' || w.location.hostname !== 'maxjayl.github.io' || !w.location.pathname.startsWith('/xiangzhong/') || w.navigator.doNotTrack === '1' || w.navigator.globalPrivacyControl === true) return;
+  let terminal=false, ready=!campus, loaded=false, disabled=false;
+  let events=[[]];
+  if(campus) events.push(['campus_load_start']);
+  const transmit=args=>{try { Promise.resolve(w.umami.track(...args)).catch(()=>{}); } catch {}};
+  const record=(...args)=>{if(disabled)return; if(loaded)transmit(args); else events.push(args);};
+  const finish=name=>{if(terminal)return; terminal=true; ready=name==='campus_load_ready'; record(name,{duration_ms:Math.round(w.performance.now())});};
+  if(campus){
+    w.xzTelemetry={ready:()=>finish('campus_load_ready'),fail:()=>finish('campus_load_failed')};
+    w.addEventListener('error',event=>{try {const src=event.filename||event.target?.src; if(src&&new URL(src,w.location.href).pathname==='/xiangzhong/player.js')w.xzTelemetry.fail();}catch{}},true);
+  }
+  w.xzBeforeTelemetry=(type,payload)=>{if(payload.referrer){try{payload.referrer=new URL(payload.referrer).origin;}catch{payload.referrer='';}}return payload;};
+  try {
+    const tracker=d.createElement('script'); tracker.async=true; tracker.fetchPriority='low'; tracker.referrerPolicy='no-referrer';
+    for(const [k,v] of Object.entries({'data-website-id':config.websiteId,'data-host-url':config.hostUrl,'data-domains':'maxjayl.github.io','data-auto-track':'false','data-exclude-search':'true','data-exclude-hash':'true','data-do-not-track':'true','data-before-send':'xzBeforeTelemetry'}))tracker.setAttribute(k,v);
+    tracker.onload=()=>{if(typeof w.umami?.track!=='function'){disabled=true;events=[];return;}loaded=true;const pending=events;events=[];pending.forEach(transmit);
+      // Approximate active visitors while the page is visible, without identifying a visitor.
+      w.setInterval(()=>{if(ready && d.visibilityState==='visible')record('site_active');}, 4*60*1000);
+    };
+    tracker.onerror=()=>{disabled=true;events=[];};tracker.src=config.src;d.head.appendChild(tracker);
+  } catch {disabled=true;events=[];}
+})({"src":"https://cloud.umami.is/script.js","websiteId":"4d9b1991-be79-4d52-91b5-5ed5f1c7d303","hostUrl":"https://gateway.umami.is"},true)</script></head>
 <body data-mode="orbit">
 <img src="https://maxjayl.github.io/xiangzhong/album/xiangzhong-share-2027.jpg" alt="" aria-hidden="true" width="400" height="400" style="position:fixed;left:-410px;top:0;pointer-events:none">
 
@@ -301,7 +323,7 @@ body[data-locked] .heightBtns{display:none}
    <dt>展示</dt><dd>G 传送　M 地图　B 标记　R 复位<br>F 全屏　H 隐藏界面　P 保存截图</dd>
   </dl>
   <p>若移动时不够流畅，可在画质设置里选「流畅」。停下后画面会自动细化，再按 P 拍照。</p>
-  <div class="credit"><a href="./">返回新年礼物首页</a><br>香市中学 · 校友个人作品 PRE<br>部分尺寸、室内陈设和植物为推测，校外街区为示意。<br>基于 Three.js，部分天空与表面纹理来自 Poly Haven（CC0）。</div>
+  <div class="credit">在线版使用 Umami 记录匿名访问、活跃状态及加载结果、耗时，不采集姓名、联系方式、截图或录屏。离线版不发送这些统计。<br><a href="./">返回新年礼物首页</a><br>香市中学 · 校友个人作品 PRE<br>部分尺寸、室内陈设和植物为推测，校外街区为示意。<br>基于 Three.js，部分天空与表面纹理来自 Poly Haven（CC0）。</div>
  </div>
 </dialog>
 <output id="meter" hidden></output>
@@ -336,5 +358,5 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 -->
 
-<script src="player.js?v=04pre2c"></script>
+<script src="player.js?v=04pre2c-analytics"></script>
 </body></html>

@@ -1,5 +1,6 @@
 // Build both editions directly from src/, campus/ and album/. No network requests.
 import {build} from 'esbuild'
+import {installAnalytics} from './src/analytics.mjs'
 import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
@@ -77,8 +78,15 @@ function withPreview(html){
   const firstImage=`<img src="${previewURL}" alt="" aria-hidden="true" width="400" height="400" style="position:fixed;left:-410px;top:0;pointer-events:none">`
   return html.replace('<style>',preview+'\n<style>').replace(/<body\b[^>]*>/,tag=>tag+'\n'+firstImage+'\n')
 }
-writeFileSync(web+'index.html',crlf(withPreview(home)))
-writeFileSync(web+'walk.html',crlf(withPreview(walk).replace('<style>',preloads+'\n<style>')))
+// Anonymous analytics are a web edition only. Offline builds remain self-contained.
+const analytics={src:'https://cloud.umami.is/script.js',websiteId:'4d9b1991-be79-4d52-91b5-5ed5f1c7d303',hostUrl:'https://gateway.umami.is'}
+function withAnalytics(html,campus){
+  const scriptOrigin=new URL(analytics.src).origin,hostOrigin=new URL(analytics.hostUrl).origin
+  const boot='<script>('+installAnalytics.toString()+')('+JSON.stringify(analytics)+','+campus+')</script>'
+  return html.replace("script-src 'self' 'unsafe-inline';", "script-src 'self' 'unsafe-inline' "+scriptOrigin+';').replace("connect-src 'self';", "connect-src 'self' "+hostOrigin+';').replace('</head>',()=>boot+'</head>').replaceAll('v=04pre2c','v=04pre2c-analytics')
+}
+writeFileSync(web+'index.html',crlf(withAnalytics(withPreview(home),false)))
+writeFileSync(web+'walk.html',crlf(withAnalytics(withPreview(walk).replace('<style>',preloads+'\n<style>'),true)))
 writeFileSync(web+'player.js',await bundle(false))
 
 // File URLs cannot fetch sibling files consistently. Inline all images, data and JS.
