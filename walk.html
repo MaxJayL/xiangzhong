@@ -80,6 +80,12 @@ dialog .head{display:flex;align-items:center;justify-content:space-between;paddi
 h2{font:600 27px/1.19 var(--serif);letter-spacing:.055em;margin:0}
 .head small{display:block;margin-bottom:7px;color:var(--sub);letter-spacing:.12em;font-size:12px}
 .x{border:1px solid #1a362b38;width:40px;height:40px}
+#resetView{width:min(350px,90vw)}
+#resetView .head{padding:24px 22px 16px}
+#resetTitle{font-size:21px}
+#resetView .segments{padding:0 22px 22px;justify-content:flex-end}
+#resetView button{min-height:44px}
+#resetView [data-close]{background:var(--ink);color:var(--paper)}
 #list{height:min(780px,87dvh)}
 .segments{display:flex;gap:7px;align-items:center}
 .segments button{font-size:14px;border:1px solid #273d352b;min-height:36px;padding:0 16px}
@@ -252,6 +258,10 @@ body[data-locked] .heightBtns{display:none}
  <div id="info" role="status"></div>
  <button id="restore" class="panel" hidden title="显示界面 (H)" aria-label="显示界面">•••</button>
 </main>
+<dialog id="resetView" aria-labelledby="resetTitle">
+ <div class="head"><h2 id="resetTitle">复位视角？</h2></div>
+ <div class="segments"><button data-close autofocus>留在原地</button><button id="confirmReset">确认复位</button></div>
+</dialog>
 <dialog id="list" aria-labelledby="places-title">
  <div class="head"><div><small>点选即达 · 香市中学</small><h2 id="places-title">一键传送</h2></div><button class="x" data-close aria-label="关闭"><i data-icon="close"></i></button></div>
  <div id="tabs" class="segments"></div>
@@ -286,7 +296,7 @@ body[data-locked] .heightBtns{display:none}
    <dt>环顾</dt><dd>步行或飞行时，单击画面或按 L，移动鼠标即可转头。按 Esc 释放鼠标。也可直接拖动或按方向键环顾，滚轮缩放。</dd>
    <dt>步行</dt><dd>按 2 开始步行。W A S D 移动，空格跳跃，按住 Shift 快走。</dd>
    <dt>飞行</dt><dd>按 3 起飞。W A S D 飞行，E 上升，Q 下降。</dd>
-   <dt>触屏</dt><dd>左侧摇杆移动，右侧滑动转头。右滑向右看，上滑抬头。可在设置里调转头灵敏度。步行时点「跳跃」，飞行时用上下箭头升降。</dd>
+   <dt>触屏</dt><dd>左侧摇杆移动，右侧滑动转头。右滑向右看，上滑抬头。步行时双击不会传送，换地点请用「传送」或地图。可在设置里调转头灵敏度。步行时点「跳跃」，飞行时用上下箭头升降。</dd>
    <dt>鸟瞰</dt><dd>按 1 查看全校，向右拖就向右看，右键平移。按 2 回原处步行，双击地面可另选落点。</dd>
    <dt>展示</dt><dd>G 传送　M 地图　B 标记　R 复位<br>F 全屏　H 隐藏界面　P 保存截图</dd>
   </dl>

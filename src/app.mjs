@@ -553,9 +553,14 @@ async function shot(){
  }finally{photo=false;onSize()}
 }
 function switchLabels(){state.labels=!state.labels;modeUI();pinLayout()}
-function reset(){
- if(state.place&&state.mode===byId[state.place].mode)jump(state.place)
- else jump('overview')
+function resetTarget(){
+ return state.place&&state.mode===byId[state.place].mode?state.place:'overview'
+}
+function reset(){jump(resetTarget())}
+function askReset(event){
+ if(!state.touch&&event.pointerType!=='touch')return reset()
+ $('resetTitle').textContent='回到'+byId[resetTarget()].title+'？'
+ menu('resetView')
 }
 function keydown(e){
  if((e.code==='Escape'||e.key==='Escape')&&document.pointerLockElement===view){
@@ -615,6 +620,8 @@ function pointers(){
  const release=e=>{
   const q=fingers.get(e.pointerId);fingers.delete(e.pointerId)
   if(!fingers.size)view.classList.remove('moving')
+  // On foot a second touch is often another attempt to turn, not a landing.
+  if(state.mode==='walk'&&e.pointerType!=='mouse'){lastTap=null;return}
   if(q&&e.type==='pointerup'&&!q.multi&&!q.pan&&Math.hypot(q.x-q.x0,q.y-q.y0)<6&&performance.now()-q.time<370){
    if(e.pointerType==='mouse'&&e.button===0&&state.mode!=='orbit'&&!grabbed){
     lastTap=null;follow();return
@@ -683,7 +690,7 @@ function controls(){
  mouse.oninput()
  button('full',full);button('shot',shot);button('hide',()=>clean(true));button('restore',()=>clean(false))
  button('help',()=>menu('manual'));button('brand',()=>jump('overview'))
- button('home',reset);button('labels',switchLabels);button('settings',()=>menu('tuning'))
+ button('home',askReset);button('confirmReset',reset);button('labels',switchLabels);button('settings',()=>menu('tuning'))
  button('resetOptions',resetOptions)
  for(const b of all('[data-close]'))b.onclick=()=>b.closest('dialog').close()
  for(const dialog of all('dialog')){
