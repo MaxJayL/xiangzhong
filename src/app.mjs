@@ -350,7 +350,44 @@ function change(){
 }
 function settle(){
  if(still||photo)return
+ saveWalk(true)
  still=true;renderer.phase=0;queue()
+}
+// Keep only the current tab's recent position. A new visit starts at its own entrance.
+const saveKey='xz.walk.04pre2:'+location.pathname
+let lastSave=-Infinity
+function saveWalk(force=false){
+ if(!state.ready)return
+ const now=performance.now()
+ if(!force&&now-lastSave<1000)return
+ lastSave=now
+ const s=state.mode==='orbit'?beforeOrbit:state
+ try{
+  if(!s){sessionStorage.removeItem(saveKey);return}
+  if(s===state&&s.mode==='walk'&&ground.airborne)return
+  const {mode,place,yaw,pitch,lens,zoom}=s
+  sessionStorage.setItem(saveKey,JSON.stringify({time:Date.now(),search:location.search,
+   mode,place,yaw,pitch,lens,zoom,pos:s.pos.toArray()}))
+ }catch{/* Some embedded browsers disable session storage. */}
+}
+function restoreWalk(){
+ try{
+  if(performance.getEntriesByType('navigation')[0]?.type!=='reload'){
+   sessionStorage.removeItem(saveKey);return false
+  }
+  const saved=JSON.parse(sessionStorage.getItem(saveKey))
+  if(!saved||saved.search!==location.search)return false
+  const {time,mode,place,yaw,pitch,lens,zoom,pos}=saved
+  if(!Array.isArray(pos)||pos.length!==3||![time,yaw,pitch,lens,zoom,...pos].every(Number.isFinite))return false
+  if(Date.now()-time>1800000||time>Date.now()||Math.abs(pitch)>1.56||lens<15||lens>115||zoom<.44||zoom>1.39)return false
+  if(place!==null&&!Object.hasOwn(byId,place))return false
+  const p=V(...pos)
+  if(mode==='walk'){
+   if(!ground.trySnap(p,.25)||Math.abs(p.z-pos[2])>.5){ground.reset();return false}
+  }else if(mode!=='fly'||p.x< -528||p.x>625||p.y< -454||p.y>826||p.z< -2.63||p.z>695)return false
+  Object.assign(state,{mode,place,yaw,pitch,lens,zoom,pos:p,initial:false})
+  return true
+ }catch{return false}
 }
 function frame(t){
  pending=false
@@ -372,6 +409,7 @@ function frame(t){
  try{
   const target=face()
   renderer.draw(state.pos,target,fov(),still,state.exposure)
+  saveWalk()
   const s=renderer.stats
   if(!still)pinLayout()
   if(t-lastLabel>225){updateLocation();lastLabel=t}
@@ -424,7 +462,28 @@ function setupPlaces(){
   b.onclick=()=>jump(p.id);$('cards').append(b)
  }
 }
+let loadingCards=false
+async function loadCards(){
+ if(loadingCards||Object.keys(thumbs).length)return
+ loadingCards=true
+ try{
+  const response=await fetch('campus/thumbs.json')
+  if(!response.ok)return
+  const images=await response.json()
+  for(const card of $('cards').children){
+   const data=images[card.dataset.place]
+   if(!data)continue
+   const img=new Image()
+   img.draggable=false;img.alt='';img.loading='lazy'
+   img.src='data:image/webp;base64,'+data
+   card.firstElementChild.replaceWith(img)
+  }
+  Object.assign(thumbs,images)
+ }catch{/* The location buttons work even without images. */}
+ finally{loadingCards=false}
+}
 function openList(){
+ loadCards()
  chooseArea('全部');menu('list')
 }
 async function openMap(){
@@ -450,7 +509,7 @@ function setLight(warm){
  change()
 }
 function resetOptions(){
- setQuality('fine');setLight(true);$('swipe').value=100;$('dragWorld').checked=false;$('swipe').oninput()
+ setQuality(renderer.phone?'auto':'fine');setLight(true);$('swipe').value=100;$('dragWorld').checked=false;$('swipe').oninput()
  $('exposure').value=100;$('exposure').oninput()
  $('sens').value=100;$('sens').oninput()
  $('rate').checked=false;$('rate').onchange()
@@ -648,7 +707,8 @@ function controls(){
  window.addEventListener('keyup',e=>{if(keys.delete(e.code))change()})
  window.addEventListener('blur',()=>{releaseLook();halt();change()})
  window.addEventListener('resize',onSize)
- document.addEventListener('visibilitychange',()=>{halt();if(!document.hidden)change()})
+ window.addEventListener('pagehide',()=>saveWalk(true))
+ document.addEventListener('visibilitychange',()=>{halt();if(document.hidden)saveWalk(true);else change()})
  document.addEventListener('fullscreenchange',()=>{
   $('full').innerHTML=icon(document.fullscreenElement?'exit':'full')
   $('full').title=document.fullscreenElement?'退出全屏 (F)':'进入全屏 (F)'
@@ -658,6 +718,7 @@ function controls(){
  pointers()
 }
 function fail(e){
+ saveWalk(true)
  console.error(e)
  state.ready=false;document.body.dataset.ready='error'
  $('loading').classList.remove('done');$('loading').hidden=false
@@ -672,15 +733,18 @@ async function init(){
  meter(.04)
  if(!window.WebGL2RenderingContext)throw Error('WebGL 2')
  const data=await load(x=>{meter(x);$('loadingText').textContent='首次载入约 23 MB，请稍候 · '+Math.round(x*100)+'%'})
+ const assetsReady=performance.now()
  ground=data.ground
  $('loadingText').textContent='正在计算光影'
  renderer=new Renderer(view,data)
+ setQuality(renderer.phone?'auto':'fine');setLight(true)
  renderer.resize(innerWidth,innerHeight)
  setupPlaces();fitOrbit()
  const dest=new URLSearchParams(location.search).get('place')
  state.ready=true
- jump(Object.prototype.hasOwnProperty.call(byId,dest)?dest:'gate2')
- setQuality('fine');setLight(true)
+ const resumed=restoreWalk()
+ if(!resumed)jump(Object.prototype.hasOwnProperty.call(byId,dest)?dest:'gate2')
+ else change()
  const to=face()
  renderer.draw(state.pos,to,fov(),false,state.exposure)
  meter(.98)
@@ -690,9 +754,16 @@ async function init(){
  state.ready=true;document.body.dataset.ready='true'
  modeUI();controls();view.focus({preventScroll:true})
  if(__DEV__)window.inspectWalk={state,renderer,jump,ground,land,enter,face,fov,change,modeUI,initMS:Math.round(performance.now()-initStart)}
+ const readyAt=performance.now()
+ const seconds=ms=>(ms/1000).toFixed(1)+' 秒'
+ const entry=performance.getEntriesByType?.('navigation')?.[0]
+ const status=resumed?'已恢复位置':entry?.type==='reload'?'页面重载':''
+ $('startup').textContent='本次进入用时 '+seconds(readyAt)+(status?' · '+status:'')+'。网页和脚本 '+seconds(initStart)+'，资源加载与解压 '+seconds(assetsReady-initStart)+'，画面初始化 '+seconds(readyAt-assetsReady)+'。'
+ toggle('startup',true)
  meter(1);$('loadingText').textContent='校园已就绪'
  $('loading').classList.add('done')
- if(state.place==='gate2')setTimeout(()=>newYearSky($('stage'),state),610)
+ if(resumed)note('页面已重新载入，已恢复上次位置')
+ else if(state.place==='gate2')setTimeout(()=>newYearSky($('stage'),state),610)
  setTimeout(()=>{if(state.ready){$('loading').hidden=true;$('loading').querySelector('img').removeAttribute('src')}},600)
  still=true;queue()
 }

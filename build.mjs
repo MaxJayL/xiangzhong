@@ -46,7 +46,10 @@ function template(page,slots){
   })
 }
 const home=template('index',{FIREWORKS:fx,ALBUM_SCRIPT:src('album.js')})
-const walk=template('walk',{LOCATIONS:jsonBlock('locations.json'),THUMBS:jsonBlock('thumbs.json')})
+const thumbs=jsonBlock('thumbs.json')
+const walk=template('walk',{LOCATIONS:jsonBlock('locations.json'),THUMBS:'{}'})
+writeFileSync(web+'campus/thumbs.json',thumbs)
+const preloads=['scene','ground'].map(id=>'<link rel="preload" as="fetch" href="campus/'+id+'.bin" crossorigin="anonymous">').join('\n')
 // Share previews are web-only. Keep the standalone offline files self-contained.
 const previewPath='album/xiangzhong-share-2027.jpg'
 const previewURL=new URL(previewPath,'https://maxjayl.github.io/xiangzhong/').href
@@ -75,7 +78,7 @@ function withPreview(html){
   return html.replace('<style>',preview+'\n<style>').replace(/<body\b[^>]*>/,tag=>tag+'\n'+firstImage+'\n')
 }
 writeFileSync(web+'index.html',crlf(withPreview(home)))
-writeFileSync(web+'walk.html',crlf(withPreview(walk)))
+writeFileSync(web+'walk.html',crlf(withPreview(walk).replace('<style>',preloads+'\n<style>')))
 writeFileSync(web+'player.js',await bundle(false))
 
 // File URLs cannot fetch sibling files consistently. Inline all images, data and JS.
@@ -85,7 +88,7 @@ function inlineImages(html){
 }
 const blocks=assets.map(f=>'<script type="application/octet-stream" id="embedded-'+f+'">'+base64('campus/'+f)+'</script>').join('')
 const program=(await bundle(true)).replaceAll('</script','<\\/script')
-const embedded=inlineImages(walk).replace('href="./#album"','href="index.html#album"')
+const embedded=inlineImages(walk.replace('id="thumbs">{}</script>',()=>'id="thumbs">'+thumbs+'</script>')).replace('href="./#album"','href="index.html#album"')
   .replace('href="./"','href="index.html"')
   .replace(/<script src="player\.js[^"]*"><\/script>/,()=>blocks+'<script>'+program+'</script>')
 assert(embedded.includes('id="embedded-scene.bin"') && !embedded.includes('src="player.js'))

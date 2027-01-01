@@ -99,26 +99,29 @@ export async function load(progress){
  const maps=Promise.all(meta.textures.map(texture))
  const land=decompress('ground').then(data=>ground.load(data))
  const garden=meta.garden
- const stone=[],trees=new Map(),chunks=meta.parts
- let total=0
- const jobs=[]
- function start(i){if(i<chunks.length)jobs[i]=decompress(chunks[i][0]).catch(error=>({error}))}
- for(let i=0;i<5;i++)start(i)
- for(let index=0;index<chunks.length;index++){
-  const [key,list]=chunks[index]
-  const buf=await jobs[index];jobs[index]=null;if(buf.error)throw buf.error;start(index+5)
-  let end=0
-  for(const rec of list){
-   const o=unpack(buf,rec)
-   if(o.id>=0)trees.set(o.id,o);else stone.push(o)
-   end=o.bytes
-   total+=o.nt
+ const trees=new Map(),chunks=meta.parts,parts=new Array(chunks.length)
+ let total=0,cursor=0,done=0
+ // A slow request should occupy one slot, not block the other four.
+ async function worker(){
+  while(cursor<chunks.length){
+   const index=cursor++,[key,list]=chunks[index]
+   const buf=await decompress(key)
+   let end=0
+   parts[index]=list.map(rec=>{
+    const o=unpack(buf,rec)
+    end=o.bytes;total+=o.nt
+    return o
+   })
+   if(buf.byteLength-end>3)throw Error('数据段未读完 '+key)
+   progress(++done/chunks.length*.8+.09)
   }
-  if(buf.byteLength-end>3)throw Error('数据段未读完 '+key)
-  progress((index+1)/chunks.length*.8+.09)
  }
- await land
- const textures=Object.fromEntries(await maps)
+ const [images]=await Promise.all([maps,land,...Array.from({length:5},worker)])
+ const textures=Object.fromEntries(images),stone=[]
+ // Preserve source order for transparent surfaces and tree instances.
+ for(const part of parts)for(const o of part){
+  if(o.id>=0)trees.set(o.id,o);else stone.push(o)
+ }
  if(!ground.ready||!stone.length||!trees.size)throw Error('校园模型载入不完整')
  progress(.92)
  return {stone,trees,garden,ground,textures,total}

@@ -28,13 +28,13 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist/web
 
 访问 http://127.0.0.1:8000/ 。静态服务器可用任意本地工具替代。离线版直接打开 dist/offline/index.html，保留同目录的 walk.html。
 
-构建只读取 src、campus、album 和已安装依赖。根目录已有的 index.html、walk.html 和 player.js 是 GitHub Pages 入口，修改它们不会影响重新构建。发布时更新对应网页产物，不要把 node_modules、私人素材或本地凭证提交到仓库。
+构建只读取 src、campus、album 和已安装依赖。根目录已有的 index.html、walk.html、player.js 和 campus/thumbs.json 是 GitHub Pages 运行文件，修改它们不会影响重新构建。发布时同步 dist/web 下的网页产物，含按需加载的 campus/thumbs.json，不要把 node_modules、私人素材或本地凭证提交到仓库。
 
 ## 修改和验证
 
 1. 修改校门视角时，在 src/locations.json 找到 gate2。eye 为相机位置，to 为目标点。添加地点时使用唯一 id，并检查地图标记和缩略图。
 2. 修改烟花时编辑 src/fireworks.mjs。构建时把同一份代码注入首页和漫游入口。
-3. 运行 npm test。它会先构建，再检查 29 个步行机位、32 条路线在五种帧率和两档速度下的表现，以及触屏方向、灵敏度和烟花结束时的清理。
+3. 运行 npm test。它会先构建，再检查 29 个步行机位、32 条路线在五种帧率和两档速度下的表现，以及触屏方向、灵敏度、烟花结束时的清理、校门附近刷新恢复及缩略图加载。
 4. 测试使用模拟输入。发布前仍建议在手机上检查摇杆、横竖屏切换和画质，电脑上验证飞行落地，以及离线打开相册与校园。
 
 本项目使用已导出的校园数据。修改程序无需重新烘焙场景。重新建模或重做地表碰撞需要独立的建模与导出工程。
