@@ -12,7 +12,7 @@ const byId=Object.fromEntries(JSON.parse(readFileSync('src/locations.json')).map
 const state={mode:'orbit',ready:true,at:V(),pos:V()}
 const c={V,state,ground,byId,photo:false,rad:Math.PI/180,innerWidth:1280,innerHeight:720,
  clamp:(x,l,h)=>Math.min(h,Math.max(x,l)),sensitivity:1,swipeSpeed:1,dragWorld:false,
- modeUI:noop,change:noop,tips:noop,note:noop,stopDialogs:noop,halt:noop,curtain:noop}
+ modeUI:noop,change:noop,tips:noop,note:noop,stopDialogs:noop,halt:noop,curtain:noop,saveWalk:noop}
 runInNewContext(src.slice(src.indexOf('const dir=V()'),src.indexOf('function halt()'))+
  src.slice(src.indexOf('let beforeOrbit='),src.indexOf('function held(')),c)
 let count=0

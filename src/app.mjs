@@ -191,7 +191,7 @@ function stopDialogs(){
  for(const d of all('dialog[open]'))d.close()
 }
 let beforeOrbit=null
-function jump(id){
+function jump(id,initialLoad=false){
  if(photo||!state.ready)return
  const place=byId[id]||byId.overview,s=state
  stopDialogs();halt();curtain()
@@ -208,6 +208,8 @@ function jump(id){
   s.pos.set(...place.eye);aim(temp.set(...place.to).sub(s.pos))
   if(s.mode==='walk')ground.snap(s.pos)
  }
+ // The WebView can be restarted while drawing the very first frame here.
+ if(!initialLoad)saveWalk(true,true)
  modeUI();change()
 }
 function enter(mode){
@@ -226,6 +228,7 @@ function enter(mode){
   halt();curtain()
   Object.assign(s,saved,{mode,initial:false})
   beforeOrbit=null
+  saveWalk(true,true)
   modeUI();change();return
  }
  if(s.mode==='orbit'&&mode==='walk')return land(s.at.x,s.at.y)
@@ -240,6 +243,7 @@ function enter(mode){
   curtain()
  }
  if(s.place==='overview')s.place=null
+ saveWalk(true,true)
  modeUI();change()
 }
 function land(x,y,z){
@@ -252,6 +256,7 @@ function land(x,y,z){
  s.pos.copy(point)
  if(s.mode==='orbit')s.yaw=0
  s.mode='walk';s.place=null;s.pitch=.018;s.lens=78;s.zoom=1.;s.initial=false
+ saveWalk(true,true)
  modeUI();change()
 }
 function doubleTap(x,y){
@@ -359,36 +364,50 @@ function settle(){
 // Keep only the current tab's recent position. A new visit starts at its own entrance.
 const saveKey='xz.walk.04pre2:'+location.pathname
 let lastSave=-Infinity
-function saveWalk(force=false){
+function saveWalk(force=false,arrival=false){
  if(!state.ready)return
  const now=performance.now()
  if(!force&&now-lastSave<1000)return
  lastSave=now
- const s=state.mode==='orbit'?beforeOrbit:state
- try{
-  if(!s){sessionStorage.removeItem(saveKey);return}
-  if(s===state&&s.mode==='walk'&&ground.airborne)return
-  const {mode,place,yaw,pitch,lens,zoom}=s
-  sessionStorage.setItem(saveKey,JSON.stringify({time:Date.now(),search:location.search,
-   mode,place,yaw,pitch,lens,zoom,pos:s.pos.toArray()}))
- }catch{/* Some embedded browsers disable session storage. */}
+ const overview=state.mode==='orbit'
+ const s=overview&&beforeOrbit?beforeOrbit:state
+ if(s===state&&s.mode==='walk'&&ground.airborne)return
+ const {mode,place,yaw,pitch,lens,zoom}=s
+ const saved={time:Date.now(),search:location.search,overview,
+  mode,place,yaw,pitch,lens,zoom,pos:s.pos.toArray()}
+ // Attach deliberate arrivals to this history entry only. Do not change the
+ // shared URL or add a Back step. WebKit may restore this before sessionStorage.
+ if(arrival)try{
+  history.replaceState({...history.state,[saveKey]:saved},'')
+ }catch{/* sessionStorage is independent of History API permissions. */}
+ try{sessionStorage.setItem(saveKey,JSON.stringify(saved))}catch{}
 }
 function restoreWalk(){
+ let saved,arrival
+ try{arrival=history.state?.[saveKey]}catch{}
+ const reload=performance.getEntriesByType?.('navigation')[0]?.type==='reload'
+ if(!reload&&!arrival){
+  try{sessionStorage.removeItem(saveKey)}catch{}
+  return false
+ }
+ try{saved=JSON.parse(sessionStorage.getItem(saveKey))}catch{}
+ if(arrival&&(!reload||!saved||saved.search!==location.search||arrival.time>=saved.time))saved=arrival
  try{
-  if(performance.getEntriesByType('navigation')[0]?.type!=='reload'){
-   sessionStorage.removeItem(saveKey);return false
-  }
-  const saved=JSON.parse(sessionStorage.getItem(saveKey))
   if(!saved||saved.search!==location.search)return false
   const {time,mode,place,yaw,pitch,lens,zoom,pos}=saved
   if(!Array.isArray(pos)||pos.length!==3||![time,yaw,pitch,lens,zoom,...pos].every(Number.isFinite))return false
   if(Date.now()-time>1800000||time>Date.now()||Math.abs(pitch)>1.56||lens<15||lens>115||zoom<.44||zoom>1.39)return false
   if(place!==null&&!Object.hasOwn(byId,place))return false
+  if(mode==='orbit'&&place==='overview'&&saved.overview){
+   beforeOrbit=null;fitOrbit();return true
+  }
   const p=V(...pos)
   if(mode==='walk'){
    if(!ground.trySnap(p,.25)||Math.abs(p.z-pos[2])>.5){ground.reset();return false}
   }else if(mode!=='fly'||p.x< -528||p.x>625||p.y< -454||p.y>826||p.z< -2.63||p.z>695)return false
-  Object.assign(state,{mode,place,yaw,pitch,lens,zoom,pos:p,initial:false})
+  const pose={mode,place,yaw,pitch,lens,zoom,pos:p,initial:false}
+  if(saved.overview){beforeOrbit=pose;fitOrbit()}
+  else Object.assign(state,pose)
   return true
  }catch{return false}
 }
@@ -461,7 +480,7 @@ function setupPlaces(){
  for(const p of catalog){
   const b=document.createElement('button');b.dataset.place=p.id
   const label={walk:'步行',fly:'飞行',orbit:'鸟瞰'}[p.mode]
-  b.title=p.title+' · '+label
+  b.type='button';b.title=p.title+' · '+label
   const image=thumbs[p.id]?'<img draggable="false" alt="" src="data:image/webp;base64,'+thumbs[p.id]+'">':'<div class="placeimg">'+p.title+'</div>'
   b.innerHTML=image+'<span>'+p.title+icon(p.mode==='orbit'?'sky':p.mode)+'</span>'
   b.onclick=()=>jump(p.id);$('cards').append(b)
@@ -755,7 +774,7 @@ async function init(){
  const dest=new URLSearchParams(location.search).get('place')
  state.ready=true
  const resumed=restoreWalk()
- if(!resumed)jump(Object.prototype.hasOwnProperty.call(byId,dest)?dest:'gate2')
+ if(!resumed)jump(Object.prototype.hasOwnProperty.call(byId,dest)?dest:'gate2',true)
  else change()
  const to=face()
  renderer.draw(state.pos,to,fov(),false,state.exposure)

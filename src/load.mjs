@@ -71,7 +71,9 @@ function unpack(buffer,info){
   at+=n
  }
  g.setAttribute('paint',new T.BufferAttribute(paint,4,true))
- g.setAttribute('ao',new T.BufferAttribute(new Uint8Array(buffer,at,n),1,true))
+ // A view here or in the index would retain the entire decompressed chunk
+ // even after positions, UVs and colors have already been unpacked.
+ g.setAttribute('ao',new T.BufferAttribute(new Uint8Array(buffer,at,n).slice(),1,true))
  at+=n
  if(flags&2){
   const norm=new Int8Array(3*n)
@@ -86,7 +88,7 @@ function unpack(buffer,info){
  const idx=n<65535?new Uint16Array(buffer,at,m*3):new Uint32Array(buffer,at,m*3)
  for(let i=1;i<idx.length;i++)idx[i]+=idx[i-1]
  at+=idx.byteLength
- g.setIndex(new T.BufferAttribute(idx,1))
+ g.setIndex(new T.BufferAttribute(idx.slice(),1))
  const lo=vec(...origin),size=vec(...span),hi=lo.clone().add(size)
  g.boundingBox=new T.Box3(lo,hi)
  g.boundingSphere=new T.Sphere(lo.clone().addScaledVector(size,.5),size.length()*.5+.001)
